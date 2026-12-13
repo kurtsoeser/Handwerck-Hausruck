@@ -20,6 +20,7 @@ FORM: Static, one-page, responsive, accessible, without shop behavior or externa
     <meta property="og:image" content="assets/social-preview.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="assets/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="assets/logo-icon.png">
     <link rel="preload" href="assets/images/optimized/work-09.webp" as="image" type="image/webp">
     <link rel="stylesheet" href="styles.css">
   </head>
@@ -28,8 +29,8 @@ FORM: Static, one-page, responsive, accessible, without shop behavior or externa
 
     <header class="site-header" data-header>
       <a class="brand" href="#home" aria-label="handwerckhausruck.at — Startseite">
-        <span class="brand-mark" aria-hidden="true">H</span>
-        <span>handwerckhausruck</span>
+        <img class="brand-wordmark" src="assets/logo-handwerckhausruck.png" alt="">
+        <img class="brand-icon" src="assets/logo-icon.png" alt="" aria-hidden="true">
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
         <span class="nav-toggle-label">Menü</span>
@@ -48,24 +49,31 @@ FORM: Static, one-page, responsive, accessible, without shop behavior or externa
 
     <main id="main">
       <section class="hero" id="home" aria-labelledby="hero-title">
-        <picture class="hero-media">
-          <source srcset="assets/images/optimized/work-09.webp" type="image/webp">
-          <img src="assets/images/work-09.jpg" alt="Handgefertigte Holzlöffel auf einem rustikalen Holztisch" fetchpriority="high">
-        </picture>
+        <div class="hero-media" aria-hidden="true">
+          <figure class="hero-slide is-active" data-hero-slide>
+            <picture><source srcset="assets/images/optimized/work-09.webp" type="image/webp"><img src="assets/images/work-09.jpg" alt="" fetchpriority="high"></picture>
+          </figure>
+          <figure class="hero-slide" data-hero-slide>
+            <picture><source srcset="assets/images/optimized/work-05.webp" type="image/webp"><img src="assets/images/work-05.jpg" alt=""></picture>
+          </figure>
+          <figure class="hero-slide" data-hero-slide>
+            <picture><source srcset="assets/images/optimized/work-14.webp" type="image/webp"><img src="assets/images/work-14.jpg" alt=""></picture>
+          </figure>
+        </div>
         <div class="hero-shade" aria-hidden="true"></div>
         <div class="hero-content">
           <p class="eyebrow">Wolfsegg · Österreich</p>
           <h1 id="hero-title">HANDWERCK<br>HAUSRUCK</h1>
           <p class="hero-claim">Handgefertigtes aus natürlichen Materialien</p>
+          <p class="hero-signature">„Etwas, das genügt, kann nie zu wenig sein ...“</p>
           <a class="hero-link" href="#arbeiten">Meine Arbeiten <span aria-hidden="true">↘</span></a>
         </div>
-        <p class="hero-tagline">„Etwas, das genügt, kann nie zu wenig sein ...“</p>
       </section>
 
       <section class="manifest" aria-label="Leitsatz">
-        <p>Real Handarbeit.<br><strong>Regional gedacht.</strong></p>
+        <p>Reale Handarbeit.<br><strong>Regional gedacht.</strong></p>
         <div class="manifest-detail">
-          <span>H</span>
+          <img class="manifest-mark" src="assets/logo-icon.png" alt="" aria-hidden="true">
           <p>Werkstoff, Form und Gebrauch stehen im Vordergrund — ohne unnötigen Aufwand.</p>
         </div>
       </section>
@@ -80,11 +88,11 @@ FORM: Static, one-page, responsive, accessible, without shop behavior or externa
         </div>
 
         <div class="gallery" id="gallery-grid" aria-label="Bildergalerie">
-          <button class="gallery-item gallery-item--wide" type="button" data-full="assets/images/optimized/work-09.webp" data-caption="Wooden spoons arranged on rustic timber">
+          <button class="gallery-item" type="button" data-full="assets/images/optimized/work-09.webp" data-caption="Wooden spoons arranged on rustic timber">
             <picture><source srcset="assets/images/optimized/work-09.webp" type="image/webp"><img src="assets/images/work-09.jpg" alt="Holzlöffel in verschiedenen Formen auf rustikaler Holzbodenfläche"></picture>
             <span>Holz · Form · Gebrauch</span>
           </button>
-          <button class="gallery-item gallery-item--tall" type="button" data-full="assets/images/optimized/work-05.webp" data-caption="A selection of hand-carved spoons">
+          <button class="gallery-item" type="button" data-full="assets/images/optimized/work-05.webp" data-caption="A selection of hand-carved spoons">
             <picture><source srcset="assets/images/optimized/work-05.webp" type="image/webp"><img src="assets/images/work-05.jpg" alt="Eine Auswahl handgeschnitzter Holzlöffel"></picture>
             <span>Löffel</span>
           </button>
@@ -96,7 +104,7 @@ FORM: Static, one-page, responsive, accessible, without shop behavior or externa
             <picture><source srcset="assets/images/optimized/work-06.webp" type="image/webp"><img src="assets/images/work-06.jpg" alt="Mehrere handgefertigte Löffelformen nebeneinander"></picture>
             <span>Handarbeit</span>
           </button>
-          <button class="gallery-item gallery-item--tall" type="button" data-full="assets/images/optimized/work-11.webp" data-caption="Small carved wooden pieces">
+          <button class="gallery-item" type="button" data-full="assets/images/optimized/work-11.webp" data-caption="Small carved wooden pieces">
             <picture><source srcset="assets/images/optimized/work-11.webp" type="image/webp"><img src="assets/images/work-11.jpg" alt="Viele kleine geschnitzte Holzstücke in einer Sammlung"></picture>
             <span>Werkstücke</span>
           </button>
@@ -104,7 +112,7 @@ FORM: Static, one-page, responsive, accessible, without shop behavior or externa
             <picture><source srcset="assets/images/optimized/work-14.webp" type="image/webp"><img src="assets/images/work-14.jpg" alt="Messer mit Stahlklinge und Holzgriff auf rustikaler Oberfläche"></picture>
             <span>Messer</span>
           </button>
-          <button class="gallery-item gallery-item--wide" type="button" data-full="assets/images/optimized/work-15.webp" data-caption="Knife handles and blades in development">
+          <button class="gallery-item" type="button" data-full="assets/images/optimized/work-15.webp" data-caption="Knife handles and blades in development">
             <picture><source srcset="assets/images/optimized/work-15.webp" type="image/webp"><img src="assets/images/work-15.jpg" alt="Mehrere Messerblätter mit Holzgriffen in einer Werkstatt"></picture>
             <span>Messer · in Arbeit</span>
           </button>
@@ -307,11 +315,14 @@ FORM: Static, one-page, responsive, accessible, without shop behavior or externa
 
     <footer class="site-footer">
       <a class="brand footer-brand" href="#home">
-        <span class="brand-mark" aria-hidden="true">H</span>
-        <span>handwerckhausruck</span>
+        <img class="brand-wordmark" src="assets/logo-handwerckhausruck.png" alt="handwerckhausruck">
       </a>
       <p>Claus Söser · Wolfsegg · Österreich</p>
-      <a href="#home">Nach oben ↑</a>
+      <nav class="footer-links" aria-label="Rechtliche Informationen">
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutz</a>
+        <a href="#home">Nach oben ↑</a>
+      </nav>
     </footer>
 
     <dialog class="lightbox" aria-label="Bildergalerie" data-lightbox>

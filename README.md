@@ -33,7 +33,7 @@ Factual content is limited to the verified information in `PRODUCT.md`. Real pub
 
 ## CMS and content management
 
-The site includes Decap CMS under `/admin/`. Neuigkeiten, Events and gallery entries are stored as JSON in `content/` and public CMS uploads are stored under `assets/uploads/`.
+The site includes Decap CMS at `https://kurtsoeser.github.io/Handwerck-Hausruck/admin/`. Neuigkeiten, Events and gallery entries are stored as JSON in `content/` and public CMS uploads are stored under `assets/uploads/`.
 
 The CMS uses Netlify Identity and Git Gateway. The repository intentionally contains no passwords, OAuth secrets, invite tokens, or personal access tokens.
 

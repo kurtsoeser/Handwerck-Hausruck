@@ -1,6 +1,17 @@
 const header = document.querySelector("[data-header]");
 const navToggle = document.querySelector(".nav-toggle");
 const nav = document.querySelector("#site-nav");
+const heroSlides = Array.from(document.querySelectorAll("[data-hero-slide]"));
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+if (heroSlides.length > 1 && !prefersReducedMotion.matches) {
+  let activeHeroIndex = 0;
+  window.setInterval(() => {
+    heroSlides[activeHeroIndex].classList.remove("is-active");
+    activeHeroIndex = (activeHeroIndex + 1) % heroSlides.length;
+    heroSlides[activeHeroIndex].classList.add("is-active");
+  }, 9000);
+}
 
 const updateHeader = () => {
   header.classList.toggle("is-scrolled", window.scrollY > 80);
@@ -185,8 +196,6 @@ const loadGallery = async () => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "gallery-item";
-    if (index === 0 || index === 6) button.classList.add("gallery-item--wide");
-    if (index === 1 || index === 4) button.classList.add("gallery-item--tall");
     button.dataset.full = item.image || "";
     button.dataset.caption = item.caption || item.alt || "";
 
