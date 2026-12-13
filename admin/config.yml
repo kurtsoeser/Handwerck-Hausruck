@@ -1,0 +1,57 @@
+backend:
+  name: git-gateway
+  branch: main
+
+publish_mode: editorial_workflow
+media_folder: "assets/uploads"
+public_folder: "assets/uploads"
+
+collections:
+  - name: "neuigkeiten"
+    label: "Neuigkeiten"
+    files:
+      - name: "news"
+        label: "Aktuelle Neuigkeit"
+        file: "content/news.json"
+        description: "Die eine Nachricht, die auf der Seite und in der News-Sektion angezeigt wird."
+        fields:
+          - { label: "Überschrift", name: "title", widget: "string" }
+          - { label: "Text", name: "text", widget: "text" }
+          - { label: "Kurzer Abschluss", name: "teaser", widget: "string", required: false }
+          - { label: "Bild", name: "image", widget: "image" }
+          - { label: "Alternativtext", name: "image_alt", widget: "string" }
+
+  - name: "events"
+    label: "Events"
+    files:
+      - name: "events"
+        label: "Veranstaltungen"
+        file: "content/events.json"
+        description: "Kommende Veranstaltungen in der ursprünglichen Reihenfolge."
+        fields:
+          - label: "Veranstaltungen"
+            name: "events"
+            widget: "list"
+            summary: "{{fields.date}} — {{fields.title}}"
+            fields:
+              - { label: "Datum", name: "date", widget: "string", hint: "Format TT.MM.JJJJ" }
+              - { label: "Art", name: "type", widget: "string" }
+              - { label: "Ort / Titel", name: "title", widget: "string" }
+              - { label: "Link", name: "url", widget: "string" }
+
+  - name: "galerie"
+    label: "Galerie"
+    files:
+      - name: "gallery"
+        label: "Galerie-Bilder"
+        file: "content/gallery.json"
+        description: "Reihenfolge bestimmen und Bildbeschreibungen pflegen."
+        fields:
+          - label: "Bilder"
+            name: "items"
+            widget: "list"
+            summary: "{{fields.caption}}"
+            fields:
+              - { label: "Bild", name: "image", widget: "image" }
+              - { label: "Alternativtext", name: "alt", widget: "string" }
+              - { label: "Bildunterschrift", name: "caption", widget: "string" }
