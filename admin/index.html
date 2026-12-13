@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="cms-identity-url" content="">
+    <title>Inhalte verwalten — handwerckhausruck.at</title>
+    <link rel="icon" href="../assets/favicon.ico" sizes="any">
+    <script src="./netlify-identity-widget.js"></script>
+    <script>window.CMS_MANUAL_INIT = true;</script>
+  </head>
+  <body>
+    <div id="nc-root"></div>
+    <script src="./decap-cms.js"></script>
+    <script>
+      const identityUrl = document.querySelector('meta[name="cms-identity-url"]').content.trim();
+      if (window.netlifyIdentity) {
+        window.netlifyIdentity.init(identityUrl ? { API: identityUrl } : undefined);
+        window.netlifyIdentity.on("login", () => window.location.reload());
+        window.netlifyIdentity.on("logout", () => window.location.assign("./"));
+      }
+      window.CMS.init();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,329 @@
+<!--
+DIRECTION CONTRACT
+THESIS: A tactile, information-first craft site for handwerckhausruck.at.
+OWN-WORLD: Deep forest green, warm wood and leather, real workshop photography, and museum-like editorial restraint.
+STORY: The first view introduces the craft; the page moves through work, process, values, events, news, and direct contact.
+FIRST VIEWPORT: Full-bleed spoon-making imagery with the handwerckhausruck name and a clear route into the work.
+FORM: Static, one-page, responsive, accessible, without shop behavior or external tracking.
+-->
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>handwerckhausruck.at — Handwerk aus natürlichen Materialien</title>
+    <meta name="description" content="Claus Söser: handgefertigte Löffel, Messer und restaurierte Werkzeuge aus natürlichen und regionalen Materialien in Wolfsegg, Österreich.">
+    <meta name="theme-color" content="#173228">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="handwerckhausruck.at — Wald & Werk">
+    <meta property="og:description" content="Handgefertigtes aus natürlichen Materialien. Claus Söser in Wolfsegg, Österreich.">
+    <meta property="og:image" content="assets/social-preview.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="assets/favicon.ico" sizes="any">
+    <link rel="preload" href="assets/images/optimized/work-09.webp" as="image" type="image/webp">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+    <header class="site-header" data-header>
+      <a class="brand" href="#home" aria-label="handwerckhausruck.at — Startseite">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>handwerckhausruck</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-label">Menü</span>
+        <span class="nav-toggle-icon" aria-hidden="true"></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Hauptnavigation">
+        <a href="#home">Home</a>
+        <a href="#arbeiten">Arbeiten</a>
+        <a href="#arbeitsweise">Arbeitsweise</a>
+        <a href="#ueber-mich">Über mich</a>
+        <a href="#events">Events</a>
+        <a href="#news">News</a>
+        <a href="#kontakt">Kontakt</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="home" aria-labelledby="hero-title">
+        <picture class="hero-media">
+          <source srcset="assets/images/optimized/work-09.webp" type="image/webp">
+          <img src="assets/images/work-09.jpg" alt="Handgefertigte Holzlöffel auf einem rustikalen Holztisch" fetchpriority="high">
+        </picture>
+        <div class="hero-shade" aria-hidden="true"></div>
+        <div class="hero-content">
+          <p class="eyebrow">Wolfsegg · Österreich</p>
+          <h1 id="hero-title">HANDWERCK<br>HAUSRUCK</h1>
+          <p class="hero-claim">Handgefertigtes aus natürlichen Materialien</p>
+          <a class="hero-link" href="#arbeiten">Meine Arbeiten <span aria-hidden="true">↘</span></a>
+        </div>
+        <p class="hero-tagline">„Etwas, das genügt, kann nie zu wenig sein ...“</p>
+      </section>
+
+      <section class="manifest" aria-label="Leitsatz">
+        <p>Real Handarbeit.<br><strong>Regional gedacht.</strong></p>
+        <div class="manifest-detail">
+          <span>H</span>
+          <p>Werkstoff, Form und Gebrauch stehen im Vordergrund — ohne unnötigen Aufwand.</p>
+        </div>
+      </section>
+
+      <section class="section work-section" id="arbeiten" aria-labelledby="arbeiten-title">
+        <div class="section-heading">
+          <p class="section-index">01</p>
+          <div>
+            <p class="eyebrow dark">Löffel · Messer · Upcycling</p>
+            <h2 id="arbeiten-title">Meine Arbeiten</h2>
+          </div>
+        </div>
+
+        <div class="gallery" id="gallery-grid" aria-label="Bildergalerie">
+          <button class="gallery-item gallery-item--wide" type="button" data-full="assets/images/optimized/work-09.webp" data-caption="Wooden spoons arranged on rustic timber">
+            <picture><source srcset="assets/images/optimized/work-09.webp" type="image/webp"><img src="assets/images/work-09.jpg" alt="Holzlöffel in verschiedenen Formen auf rustikaler Holzbodenfläche"></picture>
+            <span>Holz · Form · Gebrauch</span>
+          </button>
+          <button class="gallery-item gallery-item--tall" type="button" data-full="assets/images/optimized/work-05.webp" data-caption="A selection of hand-carved spoons">
+            <picture><source srcset="assets/images/optimized/work-05.webp" type="image/webp"><img src="assets/images/work-05.jpg" alt="Eine Auswahl handgeschnitzter Holzlöffel"></picture>
+            <span>Löffel</span>
+          </button>
+          <button class="gallery-item" type="button" data-full="assets/images/optimized/work-04.webp" data-caption="Wooden serving spoons">
+            <picture><source srcset="assets/images/optimized/work-04.webp" type="image/webp"><img src="assets/images/work-04.jpg" alt="Holzlöffel mit breiten und schmalen Formen"></picture>
+            <span>Regionalholz</span>
+          </button>
+          <button class="gallery-item" type="button" data-full="assets/images/optimized/work-06.webp" data-caption="Hand-finished spoon forms">
+            <picture><source srcset="assets/images/optimized/work-06.webp" type="image/webp"><img src="assets/images/work-06.jpg" alt="Mehrere handgefertigte Löffelformen nebeneinander"></picture>
+            <span>Handarbeit</span>
+          </button>
+          <button class="gallery-item gallery-item--tall" type="button" data-full="assets/images/optimized/work-11.webp" data-caption="Small carved wooden pieces">
+            <picture><source srcset="assets/images/optimized/work-11.webp" type="image/webp"><img src="assets/images/work-11.jpg" alt="Viele kleine geschnitzte Holzstücke in einer Sammlung"></picture>
+            <span>Werkstücke</span>
+          </button>
+          <button class="gallery-item" type="button" data-full="assets/images/optimized/work-14.webp" data-caption="Knife blade and timber handle">
+            <picture><source srcset="assets/images/optimized/work-14.webp" type="image/webp"><img src="assets/images/work-14.jpg" alt="Messer mit Stahlklinge und Holzgriff auf rustikaler Oberfläche"></picture>
+            <span>Messer</span>
+          </button>
+          <button class="gallery-item gallery-item--wide" type="button" data-full="assets/images/optimized/work-15.webp" data-caption="Knife handles and blades in development">
+            <picture><source srcset="assets/images/optimized/work-15.webp" type="image/webp"><img src="assets/images/work-15.jpg" alt="Mehrere Messerblätter mit Holzgriffen in einer Werkstatt"></picture>
+            <span>Messer · in Arbeit</span>
+          </button>
+          <button class="gallery-item" type="button" data-full="assets/images/optimized/work-13.webp" data-caption="Carbon steel knife and wooden handle">
+            <picture><source srcset="assets/images/optimized/work-13.webp" type="image/webp"><img src="assets/images/work-13.jpg" alt="Stahlmesser mit Holzgriff"></picture>
+            <span>Klinge · Griff</span>
+          </button>
+          <button class="gallery-item" type="button" data-full="assets/images/optimized/work-12.webp" data-caption="A hollowed wooden vessel">
+            <picture><source srcset="assets/images/optimized/work-12.webp" type="image/webp"><img src="assets/images/work-12.jpg" alt="Ausgehöhltes Holzgefäß mit sichtbarer Maserung"></picture>
+            <span>Anderes Handwerk</span>
+          </button>
+          <button class="gallery-item" type="button" data-full="assets/images/optimized/work-03.webp" data-caption="Carved wooden tools">
+            <picture><source srcset="assets/images/optimized/work-03.webp" type="image/webp"><img src="assets/images/work-03.jpg" alt="Geschnitzte Holzwerkzeuge und Griffformen"></picture>
+            <span>Werkzeug</span>
+          </button>
+          <button class="gallery-item" type="button" data-full="assets/images/optimized/work-08.webp" data-caption="Wooden utensils with varied grain">
+            <picture><source srcset="assets/images/optimized/work-08.webp" type="image/webp"><img src="assets/images/work-08.jpg" alt="Mehrere Holzlöffel mit unterschiedlichen Maserungen"></picture>
+            <span>Maserung</span>
+          </button>
+          <button class="gallery-item" type="button" data-full="assets/images/optimized/work-01.webp" data-caption="Hand tools around a wooden blank">
+            <picture><source srcset="assets/images/optimized/work-01.webp" type="image/webp"><img src="assets/images/work-01.jpg" alt="Beil und Messer bei Holzwerkstücken"></picture>
+            <span>Säge · Beil · Messer</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="process-section" id="arbeitsweise" aria-labelledby="arbeitsweise-title">
+        <div class="section-heading section-heading--light">
+          <p class="section-index">02</p>
+          <div>
+            <p class="eyebrow">Vom Werkstoff zum Werkzeug</p>
+            <h2 id="arbeitsweise-title">Meine Arbeitsweise</h2>
+          </div>
+        </div>
+
+        <div class="process" data-process>
+          <div class="process-tabs" role="tablist" aria-label="Arbeitsbereiche">
+            <button id="tab-loeffel" role="tab" aria-selected="true" aria-controls="panel-loeffel" tabindex="0" data-process-tab="loeffel">
+              <span>01</span>Löffel
+            </button>
+            <button id="tab-messer" role="tab" aria-selected="false" aria-controls="panel-messer" tabindex="-1" data-process-tab="messer">
+              <span>02</span>Messer
+            </button>
+            <button id="tab-upcycling" role="tab" aria-selected="false" aria-controls="panel-upcycling" tabindex="-1" data-process-tab="upcycling">
+              <span>03</span>Upcycling
+            </button>
+          </div>
+
+          <div class="process-panels">
+            <article class="process-panel is-active" id="panel-loeffel" role="tabpanel" aria-labelledby="tab-loeffel" data-process-panel="loeffel">
+              <div class="process-image">
+                <picture><source srcset="assets/images/optimized/work-02.webp" type="image/webp"><img src="assets/images/work-02.jpg" alt="Wooden spoon blanks and finished spoon forms"></picture>
+              </div>
+              <div class="process-copy">
+                <p class="process-kicker">Ausschließlich mit Säge, Beil und Messer gemacht</p>
+                <h3>Ein Löffel aus regionalem Holz.</h3>
+                <p>Holz aus der Region Hausruck: Birke, Erle, Ahorn, Ulme, Esche, Apfel, Birne, Nuss, Zwetschke und verschiedene Sträucher.</p>
+                <dl>
+                  <div><dt>Oberfläche</dt><dd>Lebensmittel-Leinöl in Bio-Qualität</dd></div>
+                  <div><dt>Pflege</dt><dd>Handwäsche · Abtrocknen · gelegentliches Nachölen · Benutzen</dd></div>
+                </dl>
+              </div>
+            </article>
+
+            <article class="process-panel" id="panel-messer" role="tabpanel" aria-labelledby="tab-messer" data-process-panel="messer" hidden>
+              <div class="process-image">
+                <picture><source srcset="assets/images/optimized/work-14.webp" type="image/webp"><img src="assets/images/work-14.jpg" alt="Stahlmesser mit Holzgriff"></picture>
+              </div>
+              <div class="process-copy">
+                <p class="process-kicker">Derzeit in Arbeit</p>
+                <h3>Ein Messer mit persönlicher Erfahrung entwickelt.</h3>
+                <p>Für viele Alltagsanwendungen, tragbare Größe und eine ausgewogene Verbindung aus Maschineneinsatz und Handarbeit.</p>
+                <dl>
+                  <div><dt>Klinge</dt><dd>Carbonstahl 80CrV2 · 60 HRC · Kleinserienfertigung bei Jürgen Schanz, Stutensee</dd></div>
+                  <div><dt>Griff</dt><dd>Holz, Horn, Geweih oder recyceltes Material</dd></div>
+                  <div><dt>Schliff</dt><dd>Leichter Hohlschliff oder Skandi-Anschliff, von Hand nachgearbeitet</dd></div>
+                  <div><dt>Pflege</dt><dd>Feucht abwischen · trocknen · ölen · Griffholz gelegentlich nachölen</dd></div>
+                </dl>
+                <p class="process-note">Die Lederscheide ist aus pflanzlich gegerbtem Leder, symmetrisch und beidseitig tragbar.</p>
+              </div>
+            </article>
+
+            <article class="process-panel" id="panel-upcycling" role="tabpanel" aria-labelledby="tab-upcycling" data-process-panel="upcycling" hidden>
+              <div class="process-image">
+                <picture><source srcset="assets/images/optimized/event.webp" type="image/webp"><img src="assets/images/event.jpg" alt="Axt auf einem Baumstumpf als Symbol für Upcycling und Pflege von Werkzeugen"></picture>
+              </div>
+              <div class="process-copy">
+                <p class="process-kicker">Nachhaltigkeit und lange Verwendungsdauer</p>
+                <h3>Gebrauchtes erhält eine zweite Lebensdauer.</h3>
+                <p>Immer wieder werden gebrauchte, restaurierte Messer und Klingen angeboten. Langlebigkeit und Wiederverwendung sind wichtiger als unnötige Neuanschaffung.</p>
+                <dl>
+                  <div><dt>Grundsatz</dt><dd>Prüfen · erhalten · pflegen · wiederverwenden</dd></div>
+                  <div><dt>Weg</dt><dd>Ausgewählte Kunsthandwerksmärkte und Ausstellungen</dd></div>
+                  <div><dt>Erfahrung</dt><dd>Die Möglichkeit, Arbeit und Werkstück persönlich in die Hand zu nehmen</dd></div>
+                </dl>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-section" id="ueber-mich" aria-labelledby="ueber-mich-title">
+        <div class="about-image">
+          <picture><source srcset="assets/images/optimized/about.webp" type="image/webp"><img src="assets/images/about.jpg" alt="Claus Söser als kleine Silhouette in einem Waldweg"></picture>
+          <p>Claus Söser · Wolfsegg</p>
+        </div>
+        <div class="about-copy">
+          <div class="section-heading section-heading--compact">
+            <p class="section-index">03</p>
+            <div>
+              <p class="eyebrow dark">Über mich</p>
+              <h2 id="ueber-mich-title">Löffelschnitzer.<br>Messermacher.<br>Draußen-Mensch.</h2>
+            </div>
+          </div>
+
+          <div class="about-grid">
+            <article>
+              <p class="eyebrow dark">Vision</p>
+              <p>Altes Handwerk wieder ins Bewusstsein bringen und zu „Immer mehr von zu Vielem aus Irgendwo ...“ eine Alternative bieten.</p>
+              <p>Der Weg zum fertigen Unikat und der Umgang mit lokalen Ressourcen aus der Heimat Hausruck und Partnern vor Ort sind zentral.</p>
+            </article>
+            <article>
+              <p class="eyebrow dark">Werte</p>
+              <ul class="values-list">
+                <li>Echte Handarbeit aus eigenen Ideen oder überlieferten Formen</li>
+                <li>Volle Transparenz über Arbeitsweise und Herstellungsprozesse</li>
+                <li>Nachhaltigkeit und geringer ökologischer Fußabdruck</li>
+                <li>Minimalistische Form und Gestaltung</li>
+              </ul>
+            </article>
+          </div>
+
+          <blockquote>
+            „Ich erkläre lieber bei einem persönlichen Gespräch, warum ich was und wie mache.“
+          </blockquote>
+        </div>
+      </section>
+
+      <section class="events-section" id="events" aria-labelledby="events-title">
+        <div class="section-heading">
+          <p class="section-index">04</p>
+          <div>
+            <p class="eyebrow dark">Begegnungen vor Ort</p>
+            <h2 id="events-title">Events</h2>
+          </div>
+        </div>
+        <div class="event-grid" id="event-grid">
+          <article class="event-card">
+            <p class="event-date"><span>30</span><small>01<br>2027</small></p>
+            <div class="event-copy">
+              <p class="eyebrow dark">Löffelschnitzkurs</p>
+              <h3>Werkschule Neumühle / Lambach</h3>
+              <a href="https://www.werkschule.at/programm/" target="_blank" rel="noopener noreferrer">Zum Programm <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+          <article class="event-card">
+            <p class="event-date"><span>01</span><small>05<br>2027</small></p>
+            <div class="event-copy">
+              <p class="eyebrow dark">Kunsthandwerksmarkt</p>
+              <h3>Krapfenkirtag Kohlgrube</h3>
+              <a href="https://bergknappenkapelle-kohlgrube.at/termine" target="_blank" rel="noopener noreferrer">Zu den Terminen <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="news-section" id="news" aria-labelledby="news-title">
+        <div class="news-image">
+          <picture><source id="news-source" srcset="assets/images/optimized/news.webp" type="image/webp"><img id="news-image" src="assets/images/news.jpg" alt="Mehrere Messerblätter als Werkstücke einer neuen Kleinserie"></picture>
+        </div>
+        <div class="news-copy">
+          <p class="section-index">05</p>
+          <p class="eyebrow">Neuigkeiten</p>
+          <h2 id="news-title">Eine neue Kleinserie entsteht.</h2>
+          <p id="news-text">Derzeit wird eine Kleinserie eines einfachen Gebrauchsmessers erstellt.</p>
+          <p class="news-teaser" id="news-teaser">Näheres in Kürze!</p>
+        </div>
+      </section>
+
+      <section class="contact-section" id="kontakt" aria-labelledby="kontakt-title">
+        <picture class="contact-media">
+          <source srcset="assets/images/optimized/contact.webp" type="image/webp">
+          <img src="assets/images/contact.jpg" alt="Blick in eine natürliche Waldlandschaft">
+        </picture>
+        <div class="contact-shade" aria-hidden="true"></div>
+        <div class="contact-content">
+          <p class="section-index">06</p>
+          <p class="eyebrow">Direktkontakt</p>
+          <h2 id="kontakt-title">Kontakt</h2>
+          <address>
+            <strong>Claus Söser</strong>
+            <span>Wolfsegg</span>
+            <span>Österreich</span>
+          </address>
+          <a class="contact-email" href="mailto:claus.soeser71@gmail.com">claus.soeser71@gmail.com</a>
+          <p class="contact-note">Keine Social Media.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="#home">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>handwerckhausruck</span>
+      </a>
+      <p>Claus Söser · Wolfsegg · Österreich</p>
+      <a href="#home">Nach oben ↑</a>
+    </footer>
+
+    <dialog class="lightbox" aria-label="Bildergalerie" data-lightbox>
+      <button class="lightbox-close" type="button" aria-label="Galerie schließen" data-lightbox-close>Schließen ×</button>
+      <button class="lightbox-arrow lightbox-arrow--prev" type="button" aria-label="Vorheriges Bild" data-lightbox-prev>←</button>
+      <figure>
+        <img src="assets/images/optimized/work-09.webp" alt="Holzlöffel auf rustikaler Holzbodenfläche" data-lightbox-image>
+        <figcaption data-lightbox-caption></figcaption>
+      </figure>
+      <button class="lightbox-arrow lightbox-arrow--next" type="button" aria-label="Nächstes Bild" data-lightbox-next>→</button>
+    </dialog>
+
+    <script src="script.js"></script>
+  </body>
+</html>
