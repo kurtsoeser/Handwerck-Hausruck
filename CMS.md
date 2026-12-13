@@ -1,5 +1,11 @@
 # CMS-Architektur
 
+## Öffentliche Admin-Adresse
+
+**https://kurtsoeser.github.io/Handwerck-Hausruck/admin/**
+
+Diese Adresse ist für den geschützten CMS-Zugang vorgesehen. Der Login wird erst nutzbar, nachdem Netlify Identity und Git Gateway eingerichtet und Claus persönlich eingeladen wurde. Die Admin-Adresse gehört nicht in die öffentliche Navigation und keine Zugangsdaten werden in Dateien oder HTML gespeichert.
+
 Die Website bleibt eine reine statische GitHub-Pages-Site. Für Inhalte nutzt sie Decap CMS mit dem Netlify Identity-/Git-Gateway-Backend. Dieses Verhalten trennt Anmeldung und Webhosting:
 
 - GitHub Pages stellt ausschließlich HTML, CSS, JavaScript und Medien bereit.
