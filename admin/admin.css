@@ -270,6 +270,11 @@ a {
   flex-wrap: wrap;
 }
 
+.migration-actions {
+  justify-content: flex-start;
+  margin: 0 0 1.25rem;
+}
+
 .preview-frame {
   width: 100%;
   max-height: 22rem;
@@ -278,6 +283,53 @@ a {
   border: 1px solid var(--line);
   object-fit: cover;
   background: #eee9dc;
+}
+
+.upload-zone {
+  min-height: 11rem;
+  display: grid;
+  position: relative;
+  place-items: center;
+  align-content: center;
+  gap: 0.65rem;
+  border: 2px dashed #9b927b;
+  padding: 1.25rem;
+  text-align: center;
+  background: #f7f3e8;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.upload-zone.is-dragging {
+  border-color: var(--forest);
+  background: #ebe8da;
+}
+
+.upload-zone p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.upload-zone .upload-status {
+  min-height: 1.25rem;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.upload-zone .upload-status.is-error {
+  color: var(--danger);
+}
+
+.upload-zone .upload-status.is-success {
+  color: var(--success);
+}
+
+.upload-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .item-list {

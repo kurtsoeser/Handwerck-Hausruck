@@ -113,6 +113,84 @@ const uploadImage = async (file, prefix = "gallery") => {
   return data.publicUrl;
 };
 
+const setUploadStatus = (zone, message, kind = "") => {
+  const status = zone?.querySelector(".upload-status");
+  if (!status) return;
+  status.textContent = message;
+  status.classList.toggle("is-error", kind === "error");
+  status.classList.toggle("is-success", kind === "success");
+};
+
+const validateImageFile = (file) => {
+  if (!file) return "Bitte eine Datei auswählen.";
+  if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
+    return "Nicht unterstützt. Bitte ein JPG-, PNG-, WebP- oder GIF-Bild auswählen.";
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    return "Die Datei ist zu groß. Bitte ein Bild unter 8 MB auswählen.";
+  }
+  return "";
+};
+
+const setupDropZone = ({
+  zone,
+  input,
+  button,
+  preview,
+  onFile
+}) => {
+  if (!zone || !input || !button) return;
+
+  button.addEventListener("click", () => {
+    input.click();
+  });
+
+  input.addEventListener("change", () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    const error = validateImageFile(file);
+    if (error) {
+      input.value = "";
+      setUploadStatus(zone, error, "error");
+      if (preview) {
+        preview.hidden = true;
+      }
+      return;
+    }
+    setUploadStatus(zone, `${file.name} ausgewählt.`, "success");
+    if (preview) {
+      preview.src = URL.createObjectURL(file);
+      preview.hidden = false;
+    }
+    if (onFile) onFile(file);
+  });
+
+  ["dragenter", "dragover"].forEach((eventName) => {
+    zone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      zone.classList.add("is-dragging");
+    });
+  });
+
+  ["dragleave", "drop"].forEach((eventName) => {
+    zone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      zone.classList.remove("is-dragging");
+    });
+  });
+
+  zone.addEventListener("drop", (event) => {
+    const file = event.dataTransfer?.files?.[0];
+    if (!file) return;
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+};
+
 const loadNews = async () => {
   const { data, error } = await supabaseClient
     .from("news")
@@ -131,12 +209,12 @@ const loadNews = async () => {
   document.querySelector("#news-preview").hidden = !item?.image;
 };
 
-document.querySelector("#news-file").addEventListener("change", (event) => {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  const preview = document.querySelector("#news-preview");
-  preview.src = URL.createObjectURL(file);
-  preview.hidden = false;
+const newsUploadZone = document.querySelector("#news-upload-zone");
+setupDropZone({
+  zone: newsUploadZone,
+  input: document.querySelector("#news-file"),
+  button: document.querySelector("#news-file-button"),
+  preview: document.querySelector("#news-preview")
 });
 
 const saveNews = async (status) => {
@@ -282,7 +360,12 @@ const galleryTemplate = (item = {}) => {
     <div class="item-card-grid">
       <div>
         <img class="item-card-preview" alt="" src="${escapeHtml(item.image || "")}" ${item.image ? "" : "hidden"}>
-        <div class="field"><label>Bild auswählen <input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label></div>
+        <div class="upload-zone" data-gallery-dropzone>
+          <input class="upload-input" name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+          <button class="primary-button" type="button" data-gallery-file-button>Bild hochladen</button>
+          <p>Oder JPG-, PNG-, WebP- oder GIF-Datei hier ablegen.</p>
+          <p class="upload-status" role="status"></p>
+        </div>
         <input name="image" type="hidden" value="${escapeHtml(item.image || "")}">
       </div>
       <div>
@@ -299,11 +382,11 @@ const galleryTemplate = (item = {}) => {
   `;
   const fileInput = card.querySelector('[name="file"]');
   const preview = card.querySelector(".item-card-preview");
-  fileInput.addEventListener("change", () => {
-    const file = fileInput.files?.[0];
-    if (!file) return;
-    preview.src = URL.createObjectURL(file);
-    preview.hidden = false;
+  setupDropZone({
+    zone: card.querySelector("[data-gallery-dropzone]"),
+    input: fileInput,
+    button: card.querySelector("[data-gallery-file-button]"),
+    preview
   });
   card.querySelector("[data-gallery-draft]").addEventListener("click", () => saveGalleryItem(card, "draft"));
   card.querySelector("[data-gallery-publish]").addEventListener("click", () => saveGalleryItem(card, "published"));
@@ -377,6 +460,100 @@ const deleteGalleryItem = async (card) => {
 
 document.querySelector("#add-gallery").addEventListener("click", () => {
   galleryList.prepend(galleryTemplate());
+});
+
+const migrationData = {
+  news: {
+    title: "Eine neue Kleinserie entsteht.",
+    text: "Derzeit wird eine Kleinserie eines einfachen Gebrauchsmessers erstellt.",
+    teaser: "Näheres in Kürze!",
+    image: "https://kurtsoeser.github.io/Handwerck-Hausruck/assets/images/optimized/news.webp",
+    image_alt: "Mehrere Messerblätter als Werkstücke einer neuen Kleinserie",
+    status: "published"
+  },
+  events: [
+    {
+      date: "30.01.2027",
+      type: "Löffelschnitzkurs",
+      title: "Werkschule Neumühle / Lambach",
+      url: "https://www.werkschule.at/programm/",
+      status: "published",
+      position: 0
+    },
+    {
+      date: "01.05.2027",
+      type: "Kunsthandwerksmarkt",
+      title: "Krapfenkirtag Kohlgrube",
+      url: "https://bergknappenkapelle-kohlgrube.at/termine",
+      status: "published",
+      position: 1
+    }
+  ],
+  gallery: [
+    ["work-09.webp", "Holzlöffel in verschiedenen Formen auf rustikaler Holzbodenfläche", "Holz · Form · Gebrauch"],
+    ["work-05.webp", "Eine Auswahl handgeschnitzter Holzlöffel", "Löffel"],
+    ["work-04.webp", "Holzlöffel mit breiten und schmalen Formen", "Regionalholz"],
+    ["work-06.webp", "Mehrere handgefertigte Löffelformen nebeneinander", "Handarbeit"],
+    ["work-11.webp", "Viele kleine geschnitzte Holzstücke in einer Sammlung", "Werkstücke"],
+    ["work-14.webp", "Messer mit Stahlklinge und Holzgriff auf rustikaler Oberfläche", "Messer"],
+    ["work-15.webp", "Mehrere Messerblätter mit Holzgriffen in einer Werkstatt", "Messer · in Arbeit"],
+    ["work-13.webp", "Stahlmesser mit Holzgriff", "Klinge · Griff"],
+    ["work-12.webp", "Ausgehöhltes Holzgefäß mit sichtbarer Maserung", "Anderes Handwerk"],
+    ["work-03.webp", "Geschnitzte Holzwerkzeuge und Griffformen", "Werkzeug"],
+    ["work-08.webp", "Mehrere Holzlöffel mit unterschiedlichen Maserungen", "Maserung"],
+    ["work-01.webp", "Beil und Messer bei Holzwerkstücken", "Säge · Beil · Messer"],
+    ["work-02.webp", "Mehrere Handwerksstücke aus hellem und dunklem Holz", "Handgearbeitete Holzformen"],
+    ["work-07.webp", "Geschnitzte Holzformen in verschiedenen Größen", "Geschnitzte Holzformen"],
+    ["work-10.webp", "Kleine Holzstücke aus der Werkstatt", "Werkstattstücke"],
+    ["work-16.webp", "Mehrere Messer und Messerformen auf Holz", "Messerformen"],
+    ["work-17.webp", "Handgearbeitete Werkstücke aus Holz", "Holzarbeiten"]
+  ].map(([file, alt, caption], position) => ({
+    image: `https://kurtsoeser.github.io/Handwerck-Hausruck/assets/images/optimized/${file}`,
+    alt,
+    caption,
+    status: "published",
+    position
+  }))
+};
+
+document.querySelector("#migrate-existing-data").addEventListener("click", async () => {
+  if (!(await ensureEditor())) return;
+  const migrationButton = document.querySelector("#migrate-existing-data");
+  migrationButton.disabled = true;
+  migrationButton.textContent = "Inhalte werden übernommen...";
+  try {
+    const newsDelete = await supabaseClient
+      .from("news")
+      .delete()
+      .neq("id", "00000000-0000-0000-0000-000000000000");
+    if (newsDelete.error) throw newsDelete.error;
+    const newsInsert = await supabaseClient.from("news").insert(migrationData.news);
+    if (newsInsert.error) throw newsInsert.error;
+
+    const eventDelete = await supabaseClient
+      .from("events")
+      .delete()
+      .neq("id", "00000000-0000-0000-0000-000000000000");
+    if (eventDelete.error) throw eventDelete.error;
+    const eventInsert = await supabaseClient.from("events").insert(migrationData.events);
+    if (eventInsert.error) throw eventInsert.error;
+
+    const galleryDelete = await supabaseClient
+      .from("gallery_items")
+      .delete()
+      .neq("id", "00000000-0000-0000-0000-000000000000");
+    if (galleryDelete.error) throw galleryDelete.error;
+    const galleryInsert = await supabaseClient.from("gallery_items").insert(migrationData.gallery);
+    if (galleryInsert.error) throw galleryInsert.error;
+
+    await loadAll();
+    showToast("Bestehende Website-Inhalte wurden übernommen.");
+  } catch (error) {
+    showToast(error.message);
+  } finally {
+    migrationButton.disabled = false;
+    migrationButton.textContent = "Bestehende Website-Inhalte übernehmen";
+  }
 });
 
 const loadAll = async () => {
