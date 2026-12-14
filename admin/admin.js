@@ -43,6 +43,25 @@ const showWorkspace = (visible) => {
   workspace.hidden = !visible;
 };
 
+const stripLoginAddressData = () => {
+  window.history.replaceState(null, "", window.location.pathname);
+};
+
+stripLoginAddressData();
+
+const clearLoginFields = () => {
+  const emailInput = document.querySelector("#email");
+  const passwordInput = document.querySelector("#password");
+  if (passwordInput) passwordInput.value = "";
+  if (emailInput) emailInput.value = "";
+};
+
+window.addEventListener("pagehide", () => {
+  const passwordInput = document.querySelector("#password");
+  if (passwordInput) passwordInput.value = "";
+  stripLoginAddressData();
+});
+
 const activateSection = (name) => {
   document.querySelectorAll(".workspace-tab").forEach((tab) => {
     tab.classList.toggle("is-active", tab.dataset.section === name);
@@ -58,23 +77,31 @@ document.querySelectorAll(".workspace-tab").forEach((tab) => {
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  stripLoginAddressData();
   if (!supabaseClient) return;
   setLoginStatus("Anmeldung läuft...");
   const email = document.querySelector("#email").value.trim();
   const password = document.querySelector("#password").value;
   const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  document.querySelector("#password").value = "";
   if (error) {
     setLoginStatus(error.message);
+    clearLoginFields();
+    stripLoginAddressData();
     return;
   }
   sessionUser = data.user;
   setLoginStatus("");
+  clearLoginFields();
+  stripLoginAddressData();
   showWorkspace(true);
   await loadAll();
 });
 
 logoutButton.addEventListener("click", async () => {
   if (supabaseClient) await supabaseClient.auth.signOut();
+  clearLoginFields();
+  stripLoginAddressData();
   showWorkspace(false);
 });
 
@@ -566,100 +593,6 @@ const deleteGalleryItem = async (card) => {
 document.querySelector("#add-gallery").addEventListener("click", () => {
   galleryList.prepend(galleryTemplate());
   setupGallerySorting();
-});
-
-const migrationData = {
-  news: {
-    title: "Eine neue Kleinserie entsteht.",
-    text: "Derzeit wird eine Kleinserie eines einfachen Gebrauchsmessers erstellt.",
-    teaser: "Näheres in Kürze!",
-    image: "https://kurtsoeser.github.io/Handwerck-Hausruck/assets/images/optimized/news.webp",
-    image_alt: "Mehrere Messerblätter als Werkstücke einer neuen Kleinserie",
-    status: "published"
-  },
-  events: [
-    {
-      date: "30.01.2027",
-      type: "Löffelschnitzkurs",
-      title: "Werkschule Neumühle / Lambach",
-      url: "https://www.werkschule.at/programm/",
-      status: "published",
-      position: 0
-    },
-    {
-      date: "01.05.2027",
-      type: "Kunsthandwerksmarkt",
-      title: "Krapfenkirtag Kohlgrube",
-      url: "https://bergknappenkapelle-kohlgrube.at/termine",
-      status: "published",
-      position: 1
-    }
-  ],
-  gallery: [
-    ["work-09.webp", "Holzlöffel in verschiedenen Formen auf rustikaler Holzbodenfläche", "Holz · Form · Gebrauch"],
-    ["work-05.webp", "Eine Auswahl handgeschnitzter Holzlöffel", "Löffel"],
-    ["work-04.webp", "Holzlöffel mit breiten und schmalen Formen", "Regionalholz"],
-    ["work-06.webp", "Mehrere handgefertigte Löffelformen nebeneinander", "Handarbeit"],
-    ["work-11.webp", "Viele kleine geschnitzte Holzstücke in einer Sammlung", "Werkstücke"],
-    ["work-14.webp", "Messer mit Stahlklinge und Holzgriff auf rustikaler Oberfläche", "Messer"],
-    ["work-15.webp", "Mehrere Messerblätter mit Holzgriffen in einer Werkstatt", "Messer · in Arbeit"],
-    ["work-13.webp", "Stahlmesser mit Holzgriff", "Klinge · Griff"],
-    ["work-12.webp", "Ausgehöhltes Holzgefäß mit sichtbarer Maserung", "Anderes Handwerk"],
-    ["work-03.webp", "Geschnitzte Holzwerkzeuge und Griffformen", "Werkzeug"],
-    ["work-08.webp", "Mehrere Holzlöffel mit unterschiedlichen Maserungen", "Maserung"],
-    ["work-01.webp", "Beil und Messer bei Holzwerkstücken", "Säge · Beil · Messer"],
-    ["work-02.webp", "Mehrere Handwerksstücke aus hellem und dunklem Holz", "Handgearbeitete Holzformen"],
-    ["work-07.webp", "Geschnitzte Holzformen in verschiedenen Größen", "Geschnitzte Holzformen"],
-    ["work-10.webp", "Kleine Holzstücke aus der Werkstatt", "Werkstattstücke"],
-    ["work-16.webp", "Mehrere Messer und Messerformen auf Holz", "Messerformen"],
-    ["work-17.webp", "Handgearbeitete Werkstücke aus Holz", "Holzarbeiten"]
-  ].map(([file, alt, caption], position) => ({
-    image: `https://kurtsoeser.github.io/Handwerck-Hausruck/assets/images/optimized/${file}`,
-    alt,
-    caption,
-    status: "published",
-    position
-  }))
-};
-
-document.querySelector("#migrate-existing-data").addEventListener("click", async () => {
-  if (!(await ensureEditor())) return;
-  const migrationButton = document.querySelector("#migrate-existing-data");
-  migrationButton.disabled = true;
-  migrationButton.textContent = "Inhalte werden übernommen...";
-  try {
-    const newsDelete = await supabaseClient
-      .from("news")
-      .delete()
-      .neq("id", "00000000-0000-0000-0000-000000000000");
-    if (newsDelete.error) throw newsDelete.error;
-    const newsInsert = await supabaseClient.from("news").insert(migrationData.news);
-    if (newsInsert.error) throw newsInsert.error;
-
-    const eventDelete = await supabaseClient
-      .from("events")
-      .delete()
-      .neq("id", "00000000-0000-0000-0000-000000000000");
-    if (eventDelete.error) throw eventDelete.error;
-    const eventInsert = await supabaseClient.from("events").insert(migrationData.events);
-    if (eventInsert.error) throw eventInsert.error;
-
-    const galleryDelete = await supabaseClient
-      .from("gallery_items")
-      .delete()
-      .neq("id", "00000000-0000-0000-0000-000000000000");
-    if (galleryDelete.error) throw galleryDelete.error;
-    const galleryInsert = await supabaseClient.from("gallery_items").insert(migrationData.gallery);
-    if (galleryInsert.error) throw galleryInsert.error;
-
-    await loadAll();
-    showToast("Bestehende Website-Inhalte wurden übernommen.");
-  } catch (error) {
-    showToast(error.message);
-  } finally {
-    migrationButton.disabled = false;
-    migrationButton.textContent = "Bestehende Website-Inhalte übernehmen";
-  }
 });
 
 const migrationData = {

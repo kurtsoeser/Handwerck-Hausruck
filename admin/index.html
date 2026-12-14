@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://fhnmvrbvisrhwxwkgnks.supabase.co data: blob:; connect-src 'self' https://fhnmvrbvisrhwxwkgnks.supabase.co; form-action 'none'; base-uri 'self'">
     <title>Inhalte verwalten — handwerckhausruck.at</title>
     <link rel="icon" href="../assets/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
@@ -12,17 +14,17 @@
   <body>
     <main class="admin-shell">
       <section class="login-screen" id="login-screen">
-        <form class="login-card" id="login-form">
+        <form class="login-card" id="login-form" autocomplete="off">
           <img class="login-brand" src="../assets/logo-handwerckhausruck.png" alt="handwerckhausruck">
           <h1>Inhalte verwalten</h1>
           <p>Anmeldung für die Website.</p>
           <div class="field">
             <label for="email">E-Mail</label>
-            <input id="email" name="email" type="email" autocomplete="email" required>
+            <input id="email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" required>
           </div>
           <div class="field">
             <label for="password">Passwort</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <input id="password" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore required>
           </div>
           <button class="primary-button" type="submit">Anmelden</button>
           <p class="status-message" id="login-status" role="status"></p>
@@ -91,6 +93,6 @@
     <div class="toast" id="toast" role="status" hidden></div>
     <script src="../supabase-config.js?v=2"></script>
     <script src="../assets/supabase-js.js?v=2"></script>
-    <script src="admin.js?v=3"></script>
+    <script src="admin.js?v=4"></script>
   </body>
 </html>
