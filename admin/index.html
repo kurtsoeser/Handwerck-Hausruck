@@ -7,7 +7,7 @@
     <title>Inhalte verwalten — handwerckhausruck.at</title>
     <link rel="icon" href="../assets/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="admin.css?v=3">
   </head>
   <body>
     <main class="admin-shell">
@@ -82,7 +82,8 @@
             <div class="editor-actions">
               <button class="primary-button" id="add-gallery" type="button">Neues Bild</button>
             </div>
-            <div class="item-list" id="gallery-list"></div>
+            <p class="gallery-sort-help">Bilder per Ziehen neu anordnen.</p>
+            <div class="gallery-sort-grid" id="gallery-list"></div>
           </section>
         </div>
       </section>
@@ -90,6 +91,6 @@
     <div class="toast" id="toast" role="status" hidden></div>
     <script src="../supabase-config.js?v=2"></script>
     <script src="../assets/supabase-js.js?v=2"></script>
-    <script src="admin.js?v=2"></script>
+    <script src="admin.js?v=3"></script>
   </body>
 </html>

@@ -352,11 +352,113 @@ document.querySelector("#add-event").addEventListener("click", () => {
 
 const galleryList = document.querySelector("#gallery-list");
 
+let draggedGalleryCard = null;
+
+const persistGalleryPositions = async () => {
+  if (!(await ensureEditor())) return;
+  const cards = Array.from(galleryList.querySelectorAll(".gallery-sort-card"));
+  const updates = cards
+    .filter((card) => card.dataset.id)
+    .map((card, position) => ({
+      id: card.dataset.id,
+      position,
+      updated_at: new Date().toISOString()
+    }));
+
+  for (const update of updates) {
+    const { error } = await supabaseClient
+      .from("gallery_items")
+      .update({ position: update.position, updated_at: update.updated_at })
+      .eq("id", update.id);
+    if (error) {
+      showToast(error.message);
+      return;
+    }
+  }
+  showToast("Reihenfolge gespeichert.");
+};
+
+const setupGallerySorting = () => {
+  const cards = Array.from(galleryList.querySelectorAll(".gallery-sort-card"));
+
+  cards.forEach((card) => {
+    if (card.dataset.sortBound === "true") return;
+    card.dataset.sortBound = "true";
+    card.draggable = true;
+    card.setAttribute("aria-grabbed", "false");
+
+    card.addEventListener("dragstart", (event) => {
+      draggedGalleryCard = card;
+      card.classList.add("is-dragging");
+      card.setAttribute("aria-grabbed", "true");
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", card.dataset.id || "");
+      }
+    });
+
+    card.addEventListener("dragend", () => {
+      card.classList.remove("is-dragging");
+      card.setAttribute("aria-grabbed", "false");
+      galleryList.querySelectorAll(".is-drag-over").forEach((item) => item.classList.remove("is-drag-over"));
+      draggedGalleryCard = null;
+    });
+
+    card.addEventListener("dragenter", (event) => {
+      event.preventDefault();
+    });
+
+    card.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      if (draggedGalleryCard && draggedGalleryCard !== card) {
+        card.classList.add("is-drag-over");
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+      }
+    });
+
+    card.addEventListener("dragleave", () => {
+      card.classList.remove("is-drag-over");
+    });
+
+    card.addEventListener("drop", (event) => {
+      event.preventDefault();
+      card.classList.remove("is-drag-over");
+      if (!draggedGalleryCard || draggedGalleryCard === card) return;
+      const rect = card.getBoundingClientRect();
+      const placeAfter = event.clientX > rect.left + rect.width / 2;
+      if (placeAfter) {
+        card.after(draggedGalleryCard);
+      } else {
+        card.before(draggedGalleryCard);
+      }
+      persistGalleryPositions();
+    });
+  });
+};
+
+const moveGalleryCard = (card, direction) => {
+  if (direction < 0) {
+    const previous = card.previousElementSibling;
+    if (previous) galleryList.insertBefore(card, previous);
+  } else {
+    const next = card.nextElementSibling;
+    if (next) next.after(card);
+  }
+  persistGalleryPositions();
+};
+
 const galleryTemplate = (item = {}) => {
   const card = document.createElement("article");
-  card.className = "item-card";
+  card.className = "item-card gallery-sort-card";
   card.dataset.id = item.id || "";
   card.innerHTML = `
+    <div class="gallery-sort-header">
+      <span class="gallery-sort-grip">Zum Verschieben ziehen</span>
+      <div class="gallery-sort-arrows" aria-label="Position verändern">
+        <button type="button" class="gallery-sort-arrow" data-gallery-left aria-label="Nach links verschieben">←</button>
+        <button type="button" class="gallery-sort-arrow" data-gallery-right aria-label="Nach rechts verschieben">→</button>
+      </div>
+    </div>
     <div class="item-card-grid">
       <div>
         <img class="item-card-preview" alt="" src="${escapeHtml(item.image || "")}" ${item.image ? "" : "hidden"}>
@@ -367,11 +469,8 @@ const galleryTemplate = (item = {}) => {
           <p class="upload-status" role="status"></p>
         </div>
         <input name="image" type="hidden" value="${escapeHtml(item.image || "")}">
-      </div>
-      <div>
         <div class="field"><label>Alternativtext <input name="alt" value="${escapeHtml(item.alt || "")}"></label></div>
         <div class="field"><label>Bildunterschrift <input name="caption" value="${escapeHtml(item.caption || "")}"></label></div>
-        <div class="field"><label>Reihenfolge <input name="position" type="number" min="0" value="${Number.isFinite(item.position) ? item.position : 0}"></label></div>
         <div class="editor-actions">
           <button type="button" class="secondary-button" data-gallery-draft>Als Entwurf speichern</button>
           <button type="button" class="primary-button" data-gallery-publish>Veröffentlichen</button>
@@ -391,6 +490,8 @@ const galleryTemplate = (item = {}) => {
   card.querySelector("[data-gallery-draft]").addEventListener("click", () => saveGalleryItem(card, "draft"));
   card.querySelector("[data-gallery-publish]").addEventListener("click", () => saveGalleryItem(card, "published"));
   card.querySelector("[data-gallery-delete]").addEventListener("click", () => deleteGalleryItem(card));
+  card.querySelector("[data-gallery-left]").addEventListener("click", () => moveGalleryCard(card, -1));
+  card.querySelector("[data-gallery-right]").addEventListener("click", () => moveGalleryCard(card, 1));
   return card;
 };
 
@@ -403,6 +504,7 @@ const loadGallery = async () => {
   if (error) throw error;
   galleryList.replaceChildren();
   (data || []).forEach((item) => galleryList.append(galleryTemplate(item)));
+  setupGallerySorting();
 };
 
 const saveGalleryItem = async (card, status) => {
@@ -424,7 +526,7 @@ const saveGalleryItem = async (card, status) => {
     image,
     alt: card.querySelector('[name="alt"]').value.trim(),
     caption: card.querySelector('[name="caption"]').value.trim(),
-    position: Number(card.querySelector('[name="position"]').value) || 0,
+    position: Array.from(galleryList.querySelectorAll(".gallery-sort-card")).indexOf(card),
     status,
     updated_at: new Date().toISOString()
   };
@@ -439,6 +541,8 @@ const saveGalleryItem = async (card, status) => {
   }
   card.dataset.id = data.id;
   card.querySelector('[name="image"]').value = data.image;
+  setupGallerySorting();
+  await persistGalleryPositions();
   showToast(status === "published" ? "Galeriebild veröffentlicht." : "Entwurf gespeichert.");
 };
 
@@ -455,11 +559,13 @@ const deleteGalleryItem = async (card) => {
     return;
   }
   card.remove();
+  await persistGalleryPositions();
   showToast("Galeriebild gelöscht.");
 };
 
 document.querySelector("#add-gallery").addEventListener("click", () => {
   galleryList.prepend(galleryTemplate());
+  setupGallerySorting();
 });
 
 const migrationData = {

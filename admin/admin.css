@@ -357,6 +357,109 @@ a {
   background: #eee9dc;
 }
 
+.gallery-sort-help {
+  margin: -0.25rem 0 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.gallery-sort-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+  max-width: 100%;
+}
+
+.gallery-sort-card {
+  min-width: 0;
+  padding: 0.8rem;
+  cursor: grab;
+  overflow: hidden;
+  transition: opacity 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.gallery-sort-card.is-dragging {
+  opacity: 0.55;
+  cursor: grabbing;
+}
+
+.gallery-sort-card.is-drag-over {
+  border-color: var(--wood);
+  transform: translateY(-2px);
+}
+
+.gallery-sort-header {
+  min-height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.gallery-sort-grip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.gallery-sort-grip::before {
+  content: "⠿";
+  color: var(--forest);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.gallery-sort-arrows {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.gallery-sort-arrow {
+  width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  color: var(--forest);
+  background: var(--white);
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.gallery-sort-card .item-card-grid {
+  grid-template-columns: 1fr;
+  gap: 0.8rem;
+}
+
+.gallery-sort-card .item-card-preview {
+  width: 100%;
+  height: 12rem;
+  min-height: 12rem;
+  object-fit: cover;
+}
+
+.gallery-sort-card .upload-zone {
+  min-height: 7.5rem;
+  margin-top: 0.65rem;
+  padding: 0.75rem;
+}
+
+.gallery-sort-card .editor-actions {
+  justify-content: stretch;
+}
+
+.gallery-sort-card .editor-actions button {
+  flex: 1 1 7rem;
+  padding-inline: 0.65rem;
+}
+
 [hidden] {
   display: none !important;
 }
@@ -407,5 +510,19 @@ a {
 
   .item-card-grid {
     grid-template-columns: 1fr;
+  }
+
+  .gallery-sort-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .gallery-sort-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gallery-sort-card .item-card-preview {
+    height: 15rem;
   }
 }
