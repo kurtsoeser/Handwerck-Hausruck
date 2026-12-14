@@ -33,11 +33,13 @@ Factual content is limited to the verified information in `PRODUCT.md`. Real pub
 
 ## CMS and content management
 
-The site includes Decap CMS at `https://kurtsoeser.github.io/Handwerck-Hausruck/admin/`. Neuigkeiten, Events and gallery entries are stored as JSON in `content/` and public CMS uploads are stored under `assets/uploads/`.
+The site has its own German editor at `https://kurtsoeser.github.io/Handwerck-Hausruck/admin/`.
 
-The CMS uses Netlify Identity and Git Gateway. The repository intentionally contains no passwords, OAuth secrets, invite tokens, or personal access tokens.
+The editor is prepared for Supabase Auth, `news`, `events`, `gallery_items`, and Supabase Storage. It uses no technical repository workflow in the interface.
 
-Before the public CMS login can be used, configure the Identity/Git Gateway service and enter the public Identity API URL into `admin/index.html` as described in `CMS.md`. The first invited user must set their own password after the invitation.
+Until a Supabase project is configured, the public site continues to use the JSON fallback files in `content/`. The login screen clearly displays that the connection is not configured. No real project URL, anon key, password, invite, or service-role key is stored in this repository.
+
+For the one-time setup, run `supabase-schema.sql`, enable Email/Password auth, invite the editor, add them to `editor_profiles`, create the public `gallery` storage bucket, and place only the public project URL and public anon key in `supabase-config.js`. Full instructions are in `CMS.md`.
 
 ## Project checks
 

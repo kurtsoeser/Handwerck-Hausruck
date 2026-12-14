@@ -1,79 +1,33 @@
-# CMS-Architektur
+# Inhalte verwalten
 
-## Öffentliche Admin-Adresse
+Die öffentliche Seite bleibt eine schnelle, statische GitHub-Pages-Site. Die Bearbeitung erfolgt über eine eigene deutsche Oberfläche:
 
 **https://kurtsoeser.github.io/Handwerck-Hausruck/admin/**
 
-Diese Adresse ist für den geschützten CMS-Zugang vorgesehen. Der Login wird erst nutzbar, nachdem Netlify Identity und Git Gateway eingerichtet und Claus persönlich eingeladen wurde. Die Admin-Adresse gehört nicht in die öffentliche Navigation und keine Zugangsdaten werden in Dateien oder HTML gespeichert.
+Bis zur Einrichtung von Supabase zeigt die Seite den deutlichen Hinweis, dass die Verknüpfung noch fehlt. Danach kann eine freigegebene Person mit E-Mail und Passwort die Bereiche `Neuigkeiten`, `Events` und `Galerie` bearbeiten. Im Editor gibt es keine technischen Bearbeitungsbegriffe.
 
-Die Website bleibt eine reine statische GitHub-Pages-Site. Für Inhalte nutzt sie Decap CMS mit dem Netlify Identity-/Git-Gateway-Backend. Dieses Verhalten trennt Anmeldung und Webhosting:
+## Einmalige Einrichtung
 
-- GitHub Pages stellt ausschließlich HTML, CSS, JavaScript und Medien bereit.
-- Netlify Identity verwaltet Benutzeranmeldung und Sitzungen.
-- Git Gateway erlaubt autorisierten Benutzern Commits in das GitHub-Repository, ohne dass ein persönliches Zugangs-Token im Browser oder Quelltext liegt.
-- Decap CMS schreibt Neuigkeiten, Events und Galerieeinträge als kleine JSON-Dateien unter `content/`.
-- Bilder werden unter `assets/uploads/` gespeichert.
-- Der redaktionelle Workflow speichert Entwürfe und ermöglicht ein separates Veröffentlichen.
+1. Ein Supabase-Projekt erstellen.
+2. Im Supabase SQL Editor die Datei `supabase-schema.sql` vollständig ausführen.
+3. Unter **Authentication > Providers** die Anmeldung mit E-Mail/Passwort aktivieren.
+4. Die gewünschte Redaktionsperson unter **Authentication > Users** einladen oder anlegen.
+5. Die neue Benutzer-ID in `editor_profiles` mit Rolle `editor` oder `admin` eintragen.
+6. Unter **Storage** den öffentlichen Bucket `gallery` bereitstellen. Das SQL-Schema legt ihn bereit oder aktualisiert ihn.
+7. In `supabase-config.js` ausschließlich die öffentliche Projekt-URL und den öffentlichen `anon key` eintragen.
 
-## Zugangsmodell
+Nie einen Supabase `service_role key`, ein Passwort oder ein persönliches Admin-Geheimnis in `supabase-config.js`, im Browser oder in Git eintragen.
 
-Echte Zugangsdaten, OAuth-Secrets, Invite-Tokens oder Initialpasswörter dürfen nicht in diesem Repository angelegt werden.
+Nach der Einrichtung:
 
-Der erste Benutzer wird erst eingerichtet, nachdem die Netlify-Identitätsseite und Git Gateway für dieses Repository freigeschaltet sind:
+1. Die Admin-Adresse im Browser öffnen.
+2. Mit der persönlichen Einladung beziehungsweise E-Mail und dem eigenen Passwort anmelden.
+3. Neuigkeiten, Veranstaltungen oder Bilder bearbeiten.
+4. Als Entwurf speichern oder direkt veröffentlichen.
 
-1. Einen kurzen Netlify-Site-Namen reservieren, der ausschließlich als CMS-Identitätsdienst dient.
-2. In Netlify **Identity** aktivieren.
-3. **Registration** auf `Invite only` stellen.
-4. Einen GitHub-OAuth-App-Client für Netlify Identity anlegen.
-5. Den GitHub-OAuth-Callback der OAuth-App auf `https://api.netlify.com/auth/done` setzen.
-6. Client-ID und Client-Secret in den Netlify-Identity-Einstellungen unter dem externen GitHub-Anbieter hinterlegen.
-7. **Git Gateway** aktivieren und den Zugriff auf dieses GitHub-Repository autorisieren.
-8. Claus über die Netlify-Identity-Oberfläche einladen.
-9. Nach Abschluss der Einladung die öffentliche Identity-API-URL in `admin/index.html` im Meta-Tag `cms-identity-url` eintragen.
+## Daten und Sicherheit
 
-GitHub OAuth darf nicht über Browser-Geheimnisse oder Commit-Credentials ersetzt werden. Das OAuth-Secret bleibt ausschließlich auf dem Identity-/OAuth-Backend.
-
-## Einmaliges Einrichten
-
-### 1. Netlify Identity aktivieren
-
-In Netlify für die kurze Identity-Site:
-
-- `Identity > Settings and usage > Registration > Invite only`
-- `Identity > Settings and usage > External providers > GitHub`
-- GitHub OAuth Client-ID und OAuth-Secret eintragen
-- `Identity > Services > Git Gateway` aktivieren
-- Repository `kurtsoeser/Handwerck-Hausruck` und den Branch `main` autorisieren
-
-### 2. Identity-URL in das Admin eintragen
-
-Nach dem Aktivieren steht eine öffentliche API-Adresse ähnlich dieser zur Verfügung:
-
-`https://CMS-NETLIFY-SITE.netlify.app/.netlify/identity`
-
-Diese Adresse wird in `admin/index.html` in das Meta-Tag eingetragen:
-
-`<meta name="cms-identity-url" content="https://CMS-NETLIFY-SITE.netlify.app/.netlify/identity">`
-
-Das ist keine Zugangsinformation. Die URL darf erst ersetzt werden, nachdem die Identity-Site eingerichtet wurde.
-
-### 3. Ersten Benutzer einladen
-
-Im Netlify-Dashboard:
-
-- `Identity > Invite users`
-- Einladung an Claus versenden
-- Dem Benutzer beim ersten Login ein eigenes Passwort setzen
-- Zusätzliche Benutzer erst dann einladen, wenn sie Redaktionszugriff benötigen
-
-Die konkrete Einladung, E-Mail und das Passwort werden außerhalb des Repositorys verwaltet.
-
-## Inhalte pflegen
-
-Nach dem Login unter `/admin/` sind drei Bereiche vorhanden:
-
-- **Neuigkeiten:** Überschrift, Text, kurzer Abschluss und Bild
-- **Events:** Datum, Art der Veranstaltung, Ort/Titel und Link
-- **Galerie:** Bild, Alternativtext und Bildunterschrift
-
-Der redaktionelle Workflow bietet Entwurf und Veröffentlichen. Ein veröffentlichter Eintrag wird als Commit auf den konfigurierten Branch geschrieben. GitHub Pages aktualisiert die öffentliche Seite danach über den normalen Static-Site-Prozess.
+- Öffentliche Inhalte werden gezielt lesbar gemacht.
+- Entwürfe bleiben für Gäste unsichtbar.
+- Bearbeitung und Bild-Uploads verlangen eine authentifizierte Redaktion und werden zusätzlich über RLS geprüft.
+- Bei fehlender oder unvollständiger Supabase-Konfiguration lädt die öffentliche Website weiterhin die vorhandenen JSON-Inhalte in `content/` als Fallback.

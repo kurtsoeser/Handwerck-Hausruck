@@ -217,3 +217,111 @@ const loadGallery = async () => {
 loadNews();
 loadEvents();
 loadGallery();
+
+const publicConfig = window.HANDWERCK_SUPABASE_CONFIG || {};
+const publicConfigReady =
+  typeof publicConfig.url === "string" &&
+  typeof publicConfig.anonKey === "string" &&
+  publicConfig.url.startsWith("https://") &&
+  publicConfig.anonKey.length > 20 &&
+  !publicConfig.url.includes("DEINE") &&
+  !publicConfig.anonKey.includes("DEIN");
+
+const loadPublishedSupabaseContent = async () => {
+  if (!publicConfigReady || !window.supabase) return;
+  const client = window.supabase.createClient(publicConfig.url, publicConfig.anonKey);
+
+  const { data: newsItems, error: newsError } = await client
+    .from("news")
+    .select("*")
+    .eq("status", "published")
+    .order("updated_at", { ascending: false })
+    .limit(1);
+  if (!newsError && newsItems?.[0]) {
+    const item = newsItems[0];
+    document.querySelector("#news-title").textContent = item.title || "";
+    document.querySelector("#news-text").textContent = item.text || "";
+    document.querySelector("#news-teaser").textContent = item.teaser || "";
+    if (item.image) {
+      const source = document.querySelector("#news-source");
+      const image = document.querySelector("#news-image");
+      source.srcset = item.image;
+      source.removeAttribute("type");
+      image.src = item.image;
+      image.alt = item.image_alt || "";
+    }
+  }
+
+  const { data: events, error: eventsError } = await client
+    .from("events")
+    .select("*")
+    .eq("status", "published")
+    .order("position", { ascending: true })
+    .order("updated_at", { ascending: false });
+  if (!eventsError && Array.isArray(events)) {
+    const grid = document.querySelector("#event-grid");
+    grid.replaceChildren();
+    events.forEach((event) => {
+      const parts = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(event.date || "");
+      const article = document.createElement("article");
+      article.className = "event-card";
+      const date = document.createElement("p");
+      date.className = "event-date";
+      const day = document.createElement("span");
+      day.textContent = parts ? parts[1] : "";
+      const monthYear = document.createElement("small");
+      monthYear.textContent = parts ? `${parts[2]}\n${parts[3]}` : event.date || "";
+      monthYear.style.whiteSpace = "pre-line";
+      date.append(day, monthYear);
+      const copy = document.createElement("div");
+      copy.className = "event-copy";
+      const type = document.createElement("p");
+      type.className = "eyebrow dark";
+      type.textContent = event.type || "";
+      const title = document.createElement("h3");
+      title.textContent = event.title || "";
+      const link = document.createElement("a");
+      link.href = event.url || "#";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.append(document.createTextNode("Veranstaltung "));
+      const arrow = document.createElement("span");
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "↗";
+      link.append(arrow);
+      copy.append(type, title, link);
+      article.append(date, copy);
+      grid.append(article);
+    });
+  }
+
+  const { data: galleryItems, error: galleryError } = await client
+    .from("gallery_items")
+    .select("*")
+    .eq("status", "published")
+    .order("position", { ascending: true })
+    .order("updated_at", { ascending: false });
+  if (!galleryError && Array.isArray(galleryItems)) {
+    const grid = document.querySelector("#gallery-grid");
+    grid.replaceChildren();
+    galleryItems.forEach((item) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "gallery-item";
+      button.dataset.full = item.image || "";
+      button.dataset.caption = item.caption || item.alt || "";
+      const picture = document.createElement("picture");
+      const image = document.createElement("img");
+      image.src = item.image || "";
+      image.alt = item.alt || "";
+      picture.append(image);
+      const label = document.createElement("span");
+      label.textContent = item.caption || "";
+      button.append(picture, label);
+      grid.append(button);
+    });
+    refreshGalleryItems();
+  }
+};
+
+loadPublishedSupabaseContent();
