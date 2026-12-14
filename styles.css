@@ -291,6 +291,11 @@ a {
   overflow-wrap: anywhere;
 }
 
+.hero h1 span {
+  display: block;
+  white-space: nowrap;
+}
+
 .hero-claim {
   margin: 1.8rem 0 2.1rem;
   font-family: var(--serif);
@@ -1247,9 +1252,14 @@ a {
   }
 
   .hero h1 {
-    font-size: clamp(2.75rem, 13vw, 4.8rem);
+    font-size: clamp(2.75rem, 12vw, 5.25rem);
     line-height: 0.82;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
+  }
+
+  .hero h1 span {
+    display: block;
+    white-space: nowrap;
   }
 
   .hero-signature {
