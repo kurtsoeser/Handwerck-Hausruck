@@ -43,6 +43,25 @@ const showWorkspace = (visible) => {
   workspace.hidden = !visible;
 };
 
+const stripLoginAddressData = () => {
+  window.history.replaceState(null, "", window.location.pathname);
+};
+
+stripLoginAddressData();
+
+const clearLoginFields = () => {
+  const emailInput = document.querySelector("#email");
+  const passwordInput = document.querySelector("#password");
+  if (passwordInput) passwordInput.value = "";
+  if (emailInput) emailInput.value = "";
+};
+
+window.addEventListener("pagehide", () => {
+  const passwordInput = document.querySelector("#password");
+  if (passwordInput) passwordInput.value = "";
+  stripLoginAddressData();
+});
+
 const activateSection = (name) => {
   document.querySelectorAll(".workspace-tab").forEach((tab) => {
     tab.classList.toggle("is-active", tab.dataset.section === name);
@@ -58,23 +77,31 @@ document.querySelectorAll(".workspace-tab").forEach((tab) => {
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  stripLoginAddressData();
   if (!supabaseClient) return;
   setLoginStatus("Anmeldung läuft...");
   const email = document.querySelector("#email").value.trim();
   const password = document.querySelector("#password").value;
   const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  document.querySelector("#password").value = "";
   if (error) {
     setLoginStatus(error.message);
+    clearLoginFields();
+    stripLoginAddressData();
     return;
   }
   sessionUser = data.user;
   setLoginStatus("");
+  clearLoginFields();
+  stripLoginAddressData();
   showWorkspace(true);
   await loadAll();
 });
 
 logoutButton.addEventListener("click", async () => {
   if (supabaseClient) await supabaseClient.auth.signOut();
+  clearLoginFields();
+  stripLoginAddressData();
   showWorkspace(false);
 });
 
