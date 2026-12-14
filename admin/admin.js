@@ -352,11 +352,113 @@ document.querySelector("#add-event").addEventListener("click", () => {
 
 const galleryList = document.querySelector("#gallery-list");
 
+let draggedGalleryCard = null;
+
+const persistGalleryPositions = async () => {
+  if (!(await ensureEditor())) return;
+  const cards = Array.from(galleryList.querySelectorAll(".gallery-sort-card"));
+  const updates = cards
+    .filter((card) => card.dataset.id)
+    .map((card, position) => ({
+      id: card.dataset.id,
+      position,
+      updated_at: new Date().toISOString()
+    }));
+
+  for (const update of updates) {
+    const { error } = await supabaseClient
+      .from("gallery_items")
+      .update({ position: update.position, updated_at: update.updated_at })
+      .eq("id", update.id);
+    if (error) {
+      showToast(error.message);
+      return;
+    }
+  }
+  showToast("Reihenfolge gespeichert.");
+};
+
+const setupGallerySorting = () => {
+  const cards = Array.from(galleryList.querySelectorAll(".gallery-sort-card"));
+
+  cards.forEach((card) => {
+    if (card.dataset.sortBound === "true") return;
+    card.dataset.sortBound = "true";
+    card.draggable = true;
+    card.setAttribute("aria-grabbed", "false");
+
+    card.addEventListener("dragstart", (event) => {
+      draggedGalleryCard = card;
+      card.classList.add("is-dragging");
+      card.setAttribute("aria-grabbed", "true");
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", card.dataset.id || "");
+      }
+    });
+
+    card.addEventListener("dragend", () => {
+      card.classList.remove("is-dragging");
+      card.setAttribute("aria-grabbed", "false");
+      galleryList.querySelectorAll(".is-drag-over").forEach((item) => item.classList.remove("is-drag-over"));
+      draggedGalleryCard = null;
+    });
+
+    card.addEventListener("dragenter", (event) => {
+      event.preventDefault();
+    });
+
+    card.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      if (draggedGalleryCard && draggedGalleryCard !== card) {
+        card.classList.add("is-drag-over");
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+      }
+    });
+
+    card.addEventListener("dragleave", () => {
+      card.classList.remove("is-drag-over");
+    });
+
+    card.addEventListener("drop", (event) => {
+      event.preventDefault();
+      card.classList.remove("is-drag-over");
+      if (!draggedGalleryCard || draggedGalleryCard === card) return;
+      const rect = card.getBoundingClientRect();
+      const placeAfter = event.clientX > rect.left + rect.width / 2;
+      if (placeAfter) {
+        card.after(draggedGalleryCard);
+      } else {
+        card.before(draggedGalleryCard);
+      }
+      persistGalleryPositions();
+    });
+  });
+};
+
+const moveGalleryCard = (card, direction) => {
+  if (direction < 0) {
+    const previous = card.previousElementSibling;
+    if (previous) galleryList.insertBefore(card, previous);
+  } else {
+    const next = card.nextElementSibling;
+    if (next) next.after(card);
+  }
+  persistGalleryPositions();
+};
+
 const galleryTemplate = (item = {}) => {
   const card = document.createElement("article");
-  card.className = "item-card";
+  card.className = "item-card gallery-sort-card";
   card.dataset.id = item.id || "";
   card.innerHTML = `
+    <div class="gallery-sort-header">
+      <span class="gallery-sort-grip">Zum Verschieben ziehen</span>
+      <div class="gallery-sort-arrows" aria-label="Position verändern">
+        <button type="button" class="gallery-sort-arrow" data-gallery-left aria-label="Nach links verschieben">←</button>
+        <button type="button" class="gallery-sort-arrow" data-gallery-right aria-label="Nach rechts verschieben">→</button>
+      </div>
+    </div>
     <div class="item-card-grid">
       <div>
         <img class="item-card-preview" alt="" src="${escapeHtml(item.image || "")}" ${item.image ? "" : "hidden"}>
@@ -367,11 +469,8 @@ const galleryTemplate = (item = {}) => {
           <p class="upload-status" role="status"></p>
         </div>
         <input name="image" type="hidden" value="${escapeHtml(item.image || "")}">
-      </div>
-      <div>
         <div class="field"><label>Alternativtext <input name="alt" value="${escapeHtml(item.alt || "")}"></label></div>
         <div class="field"><label>Bildunterschrift <input name="caption" value="${escapeHtml(item.caption || "")}"></label></div>
-        <div class="field"><label>Reihenfolge <input name="position" type="number" min="0" value="${Number.isFinite(item.position) ? item.position : 0}"></label></div>
         <div class="editor-actions">
           <button type="button" class="secondary-button" data-gallery-draft>Als Entwurf speichern</button>
           <button type="button" class="primary-button" data-gallery-publish>Veröffentlichen</button>
@@ -391,6 +490,8 @@ const galleryTemplate = (item = {}) => {
   card.querySelector("[data-gallery-draft]").addEventListener("click", () => saveGalleryItem(card, "draft"));
   card.querySelector("[data-gallery-publish]").addEventListener("click", () => saveGalleryItem(card, "published"));
   card.querySelector("[data-gallery-delete]").addEventListener("click", () => deleteGalleryItem(card));
+  card.querySelector("[data-gallery-left]").addEventListener("click", () => moveGalleryCard(card, -1));
+  card.querySelector("[data-gallery-right]").addEventListener("click", () => moveGalleryCard(card, 1));
   return card;
 };
 
@@ -403,6 +504,7 @@ const loadGallery = async () => {
   if (error) throw error;
   galleryList.replaceChildren();
   (data || []).forEach((item) => galleryList.append(galleryTemplate(item)));
+  setupGallerySorting();
 };
 
 const saveGalleryItem = async (card, status) => {
@@ -424,7 +526,7 @@ const saveGalleryItem = async (card, status) => {
     image,
     alt: card.querySelector('[name="alt"]').value.trim(),
     caption: card.querySelector('[name="caption"]').value.trim(),
-    position: Number(card.querySelector('[name="position"]').value) || 0,
+    position: Array.from(galleryList.querySelectorAll(".gallery-sort-card")).indexOf(card),
     status,
     updated_at: new Date().toISOString()
   };
@@ -439,6 +541,8 @@ const saveGalleryItem = async (card, status) => {
   }
   card.dataset.id = data.id;
   card.querySelector('[name="image"]').value = data.image;
+  setupGallerySorting();
+  await persistGalleryPositions();
   showToast(status === "published" ? "Galeriebild veröffentlicht." : "Entwurf gespeichert.");
 };
 
@@ -455,11 +559,107 @@ const deleteGalleryItem = async (card) => {
     return;
   }
   card.remove();
+  await persistGalleryPositions();
   showToast("Galeriebild gelöscht.");
 };
 
 document.querySelector("#add-gallery").addEventListener("click", () => {
   galleryList.prepend(galleryTemplate());
+  setupGallerySorting();
+});
+
+const migrationData = {
+  news: {
+    title: "Eine neue Kleinserie entsteht.",
+    text: "Derzeit wird eine Kleinserie eines einfachen Gebrauchsmessers erstellt.",
+    teaser: "Näheres in Kürze!",
+    image: "https://kurtsoeser.github.io/Handwerck-Hausruck/assets/images/optimized/news.webp",
+    image_alt: "Mehrere Messerblätter als Werkstücke einer neuen Kleinserie",
+    status: "published"
+  },
+  events: [
+    {
+      date: "30.01.2027",
+      type: "Löffelschnitzkurs",
+      title: "Werkschule Neumühle / Lambach",
+      url: "https://www.werkschule.at/programm/",
+      status: "published",
+      position: 0
+    },
+    {
+      date: "01.05.2027",
+      type: "Kunsthandwerksmarkt",
+      title: "Krapfenkirtag Kohlgrube",
+      url: "https://bergknappenkapelle-kohlgrube.at/termine",
+      status: "published",
+      position: 1
+    }
+  ],
+  gallery: [
+    ["work-09.webp", "Holzlöffel in verschiedenen Formen auf rustikaler Holzbodenfläche", "Holz · Form · Gebrauch"],
+    ["work-05.webp", "Eine Auswahl handgeschnitzter Holzlöffel", "Löffel"],
+    ["work-04.webp", "Holzlöffel mit breiten und schmalen Formen", "Regionalholz"],
+    ["work-06.webp", "Mehrere handgefertigte Löffelformen nebeneinander", "Handarbeit"],
+    ["work-11.webp", "Viele kleine geschnitzte Holzstücke in einer Sammlung", "Werkstücke"],
+    ["work-14.webp", "Messer mit Stahlklinge und Holzgriff auf rustikaler Oberfläche", "Messer"],
+    ["work-15.webp", "Mehrere Messerblätter mit Holzgriffen in einer Werkstatt", "Messer · in Arbeit"],
+    ["work-13.webp", "Stahlmesser mit Holzgriff", "Klinge · Griff"],
+    ["work-12.webp", "Ausgehöhltes Holzgefäß mit sichtbarer Maserung", "Anderes Handwerk"],
+    ["work-03.webp", "Geschnitzte Holzwerkzeuge und Griffformen", "Werkzeug"],
+    ["work-08.webp", "Mehrere Holzlöffel mit unterschiedlichen Maserungen", "Maserung"],
+    ["work-01.webp", "Beil und Messer bei Holzwerkstücken", "Säge · Beil · Messer"],
+    ["work-02.webp", "Mehrere Handwerksstücke aus hellem und dunklem Holz", "Handgearbeitete Holzformen"],
+    ["work-07.webp", "Geschnitzte Holzformen in verschiedenen Größen", "Geschnitzte Holzformen"],
+    ["work-10.webp", "Kleine Holzstücke aus der Werkstatt", "Werkstattstücke"],
+    ["work-16.webp", "Mehrere Messer und Messerformen auf Holz", "Messerformen"],
+    ["work-17.webp", "Handgearbeitete Werkstücke aus Holz", "Holzarbeiten"]
+  ].map(([file, alt, caption], position) => ({
+    image: `https://kurtsoeser.github.io/Handwerck-Hausruck/assets/images/optimized/${file}`,
+    alt,
+    caption,
+    status: "published",
+    position
+  }))
+};
+
+document.querySelector("#migrate-existing-data").addEventListener("click", async () => {
+  if (!(await ensureEditor())) return;
+  const migrationButton = document.querySelector("#migrate-existing-data");
+  migrationButton.disabled = true;
+  migrationButton.textContent = "Inhalte werden übernommen...";
+  try {
+    const newsDelete = await supabaseClient
+      .from("news")
+      .delete()
+      .neq("id", "00000000-0000-0000-0000-000000000000");
+    if (newsDelete.error) throw newsDelete.error;
+    const newsInsert = await supabaseClient.from("news").insert(migrationData.news);
+    if (newsInsert.error) throw newsInsert.error;
+
+    const eventDelete = await supabaseClient
+      .from("events")
+      .delete()
+      .neq("id", "00000000-0000-0000-0000-000000000000");
+    if (eventDelete.error) throw eventDelete.error;
+    const eventInsert = await supabaseClient.from("events").insert(migrationData.events);
+    if (eventInsert.error) throw eventInsert.error;
+
+    const galleryDelete = await supabaseClient
+      .from("gallery_items")
+      .delete()
+      .neq("id", "00000000-0000-0000-0000-000000000000");
+    if (galleryDelete.error) throw galleryDelete.error;
+    const galleryInsert = await supabaseClient.from("gallery_items").insert(migrationData.gallery);
+    if (galleryInsert.error) throw galleryInsert.error;
+
+    await loadAll();
+    showToast("Bestehende Website-Inhalte wurden übernommen.");
+  } catch (error) {
+    showToast(error.message);
+  } finally {
+    migrationButton.disabled = false;
+    migrationButton.textContent = "Bestehende Website-Inhalte übernehmen";
+  }
 });
 
 const migrationData = {
