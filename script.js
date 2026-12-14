@@ -214,10 +214,6 @@ const loadGallery = async () => {
   refreshGalleryItems();
 };
 
-loadNews();
-loadEvents();
-loadGallery();
-
 const publicConfig = window.HANDWERCK_SUPABASE_CONFIG || {};
 const publicConfigReady =
   typeof publicConfig.url === "string" &&
@@ -228,7 +224,10 @@ const publicConfigReady =
   !publicConfig.anonKey.includes("DEIN");
 
 const loadPublishedSupabaseContent = async () => {
-  if (!publicConfigReady || !window.supabase) return;
+  if (!publicConfigReady || !window.supabase) {
+    await Promise.all([loadNews(), loadEvents(), loadGallery()]);
+    return;
+  }
   const client = window.supabase.createClient(publicConfig.url, publicConfig.anonKey);
 
   const { data: newsItems, error: newsError } = await client
@@ -250,6 +249,8 @@ const loadPublishedSupabaseContent = async () => {
       image.src = item.image;
       image.alt = item.image_alt || "";
     }
+  } else {
+    await loadNews();
   }
 
   const { data: events, error: eventsError } = await client
@@ -258,7 +259,7 @@ const loadPublishedSupabaseContent = async () => {
     .eq("status", "published")
     .order("position", { ascending: true })
     .order("updated_at", { ascending: false });
-  if (!eventsError && Array.isArray(events)) {
+  if (!eventsError && Array.isArray(events) && events.length > 0) {
     const grid = document.querySelector("#event-grid");
     grid.replaceChildren();
     events.forEach((event) => {
@@ -293,6 +294,8 @@ const loadPublishedSupabaseContent = async () => {
       article.append(date, copy);
       grid.append(article);
     });
+  } else {
+    await loadEvents();
   }
 
   const { data: galleryItems, error: galleryError } = await client
@@ -301,7 +304,7 @@ const loadPublishedSupabaseContent = async () => {
     .eq("status", "published")
     .order("position", { ascending: true })
     .order("updated_at", { ascending: false });
-  if (!galleryError && Array.isArray(galleryItems)) {
+  if (!galleryError && Array.isArray(galleryItems) && galleryItems.length > 0) {
     const grid = document.querySelector("#gallery-grid");
     grid.replaceChildren();
     galleryItems.forEach((item) => {
@@ -321,6 +324,8 @@ const loadPublishedSupabaseContent = async () => {
       grid.append(button);
     });
     refreshGalleryItems();
+  } else {
+    await loadGallery();
   }
 };
 

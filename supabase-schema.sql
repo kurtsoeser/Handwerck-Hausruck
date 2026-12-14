@@ -127,6 +127,9 @@ insert into storage.buckets (id, name, public)
 values ('gallery', 'gallery', true)
 on conflict (id) do update set public = true;
 
+-- storage.objects has no anon insert/update/delete policy below.
+-- Public read is available, while mutations require an authenticated editor.
+
 drop policy if exists "public gallery image read" on storage.objects;
 create policy "public gallery image read" on storage.objects
   for select using (bucket_id = 'gallery');
