@@ -52,9 +52,7 @@ a {
   display: grid;
   place-items: center;
   padding: 1.25rem;
-  background:
-    linear-gradient(rgba(16, 37, 29, 0.84), rgba(16, 37, 29, 0.84)),
-    url("../assets/images/optimized/work-09.webp") center/cover;
+  background: var(--forest-dark);
 }
 
 .login-card {
@@ -63,6 +61,70 @@ a {
   border: 1px solid rgba(255, 253, 247, 0.25);
   color: var(--white);
   background: rgba(16, 37, 29, 0.96);
+}
+
+.login-card[hidden] {
+  display: none;
+}
+
+.login-reset-link {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.25rem;
+  border: 0;
+  color: #f2eddf;
+  background: transparent;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.password-reset-card {
+  border-color: rgba(242, 237, 223, 0.38);
+  background: var(--forest);
+}
+
+.password-reset-dialog {
+  width: min(28rem, calc(100vw - 2.5rem));
+  border: 1px solid rgba(242, 237, 223, 0.34);
+  padding: 0;
+  color: var(--white);
+  background: var(--forest-dark);
+  box-shadow: 0 24px 80px rgba(16, 37, 29, 0.55);
+}
+
+.password-reset-dialog::backdrop {
+  background: rgba(16, 37, 29, 0.82);
+}
+
+.password-reset-dialog form {
+  padding: 1.5rem;
+}
+
+.password-reset-dialog h2 {
+  margin: 0 0 0.35rem;
+  font-family: var(--serif);
+  font-size: 2rem;
+  font-weight: 400;
+}
+
+.password-reset-dialog p {
+  margin: 0 0 1.25rem;
+  color: #dde3dc;
+}
+
+.password-reset-dialog .status-message {
+  min-height: 1.25rem;
+  margin: 1rem 0 0;
+  color: #f2eddf;
+}
+
+.reset-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .login-brand {
@@ -141,6 +203,21 @@ a {
   background: var(--parchment);
 }
 
+.login-card > .primary-button[type="submit"] {
+  width: 100%;
+  color: var(--forest-dark);
+  background: var(--parchment);
+  border: 1px solid #d2b27f;
+}
+
+#login-form > button[type="submit"],
+.password-reset-card > button[type="submit"] {
+  width: 100%;
+  color: var(--forest-dark) !important;
+  background: var(--parchment) !important;
+  border: 1px solid #d2b27f !important;
+}
+
 .secondary-button {
   color: var(--forest);
   border-color: var(--forest);
@@ -211,20 +288,22 @@ a {
 }
 
 .workspace-tab {
+  position: relative;
   width: 100%;
   min-height: 44px;
   border: 0;
   border-bottom: 1px solid rgba(255, 253, 247, 0.12);
   padding: 0.75rem;
   color: #dde3dc;
-  background: transparent;
+  background: var(--forest-dark);
   cursor: pointer;
   text-align: left;
 }
 
 .workspace-tab.is-active {
-  color: var(--forest-dark);
-  background: var(--parchment);
+  color: var(--white);
+  background: var(--forest);
+  box-shadow: inset 5px 0 0 #d2b27f;
 }
 
 .workspace-main {

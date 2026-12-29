@@ -14,6 +14,31 @@ const loginStatus = document.querySelector("#login-status");
 const setupNote = document.querySelector("#setup-note");
 const logoutButton = document.querySelector("#logout-button");
 const toast = document.querySelector("#toast");
+const resetPasswordLink = document.querySelector("#reset-password-link");
+const resetDialog = document.querySelector("#reset-dialog");
+const resetForm = document.querySelector("#reset-form");
+const resetEmail = document.querySelector("#reset-email");
+const resetDialogStatus = document.querySelector("#reset-dialog-status");
+const resetDialogClose = document.querySelector("#reset-dialog-close");
+const passwordResetCard = document.querySelector("#password-reset-card");
+const passwordResetForm = document.querySelector("#password-reset-card");
+const passwordResetStatus = document.querySelector("#password-reset-status");
+const newPassword = document.querySelector("#new-password");
+const repeatPassword = document.querySelector("#repeat-password");
+const loginSubmit = document.querySelector("#login-form button[type=\"submit\"]");
+const passwordResetSubmit = passwordResetCard.querySelector("button[type=\"submit\"]");
+
+if (loginSubmit) {
+  loginSubmit.style.setProperty("background", "#f2eddf", "important");
+  loginSubmit.style.setProperty("color", "#10251d", "important");
+  loginSubmit.style.setProperty("border", "1px solid #d2b27f", "important");
+}
+
+if (passwordResetSubmit) {
+  passwordResetSubmit.style.setProperty("background", "#f2eddf", "important");
+  passwordResetSubmit.style.setProperty("color", "#10251d", "important");
+  passwordResetSubmit.style.setProperty("border", "1px solid #d2b27f", "important");
+}
 
 let supabaseClient = null;
 let sessionUser = null;
@@ -43,11 +68,29 @@ const showWorkspace = (visible) => {
   workspace.hidden = !visible;
 };
 
+const showPasswordReset = () => {
+  loginScreen.hidden = false;
+  workspace.hidden = true;
+  loginForm.hidden = true;
+  passwordResetCard.hidden = false;
+  passwordResetStatus.textContent = "";
+  newPassword.value = "";
+  repeatPassword.value = "";
+  stripLoginAddressData();
+  window.setTimeout(() => newPassword.focus(), 50);
+};
+
+const showLogin = (message = "") => {
+  passwordResetCard.hidden = true;
+  loginForm.hidden = false;
+  loginScreen.hidden = false;
+  workspace.hidden = true;
+  setLoginStatus(message);
+};
+
 const stripLoginAddressData = () => {
   window.history.replaceState(null, "", window.location.pathname);
 };
-
-stripLoginAddressData();
 
 const clearLoginFields = () => {
   const emailInput = document.querySelector("#email");
@@ -61,6 +104,46 @@ window.addEventListener("pagehide", () => {
   if (passwordInput) passwordInput.value = "";
   stripLoginAddressData();
 });
+
+const isPasswordRecoveryRoute = () => {
+  const hash = window.location.hash.startsWith("#")
+    ? window.location.hash.slice(1)
+    : window.location.hash;
+  const hashParams = new URLSearchParams(hash);
+  const searchParams = new URLSearchParams(window.location.search);
+  return (
+    hashParams.get("type") === "recovery" ||
+    searchParams.get("type") === "recovery" ||
+    window.location.hash.includes("access_token")
+  );
+};
+
+const initializePasswordRecovery = async () => {
+  if (!supabaseClient) {
+    stripLoginAddressData();
+    return;
+  }
+
+  supabaseClient.auth.onAuthStateChange((event) => {
+    if (event === "PASSWORD_RECOVERY") {
+      showPasswordReset();
+    }
+  });
+
+  const { data } = await supabaseClient.auth.getSession();
+  if (isPasswordRecoveryRoute()) {
+    if (data.session) {
+      showPasswordReset();
+    } else {
+      showLogin("Der Link zum Zurücksetzen ist ungültig oder abgelaufen.");
+      stripLoginAddressData();
+    }
+  } else {
+    stripLoginAddressData();
+  }
+};
+
+initializePasswordRecovery();
 
 const activateSection = (name) => {
   document.querySelectorAll(".workspace-tab").forEach((tab) => {
@@ -103,6 +186,80 @@ logoutButton.addEventListener("click", async () => {
   clearLoginFields();
   stripLoginAddressData();
   showWorkspace(false);
+});
+
+resetPasswordLink.addEventListener("click", () => {
+  resetDialogStatus.textContent = "";
+  resetEmail.value = document.querySelector("#email").value.trim();
+  if (typeof resetDialog.showModal === "function") {
+    resetDialog.showModal();
+  } else {
+    resetDialog.setAttribute("open", "");
+  }
+  window.setTimeout(() => resetEmail.focus(), 50);
+});
+
+resetDialogClose.addEventListener("click", () => {
+  resetDialogStatus.textContent = "";
+  resetDialog.close();
+});
+
+resetForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!supabaseClient) {
+    resetDialogStatus.textContent = "Die Verknüpfung ist noch nicht eingerichtet.";
+    return;
+  }
+  const email = resetEmail.value.trim();
+  if (!email) {
+    resetDialogStatus.textContent = "Bitte die E-Mail-Adresse eingeben.";
+    resetEmail.focus();
+    return;
+  }
+  resetDialogStatus.textContent = "E-Mail wird gesendet...";
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://kurtsoeser.github.io/Handwerck-Hausruck/admin/"
+  });
+  if (error) {
+    resetDialogStatus.textContent = "Die E-Mail konnte nicht gesendet werden. Bitte später erneut versuchen.";
+    return;
+  }
+  resetDialogStatus.textContent = "Die E-Mail zum Zurücksetzen wurde gesendet. Bitte Posteingang und Spam-Ordner prüfen.";
+  resetEmail.value = "";
+});
+
+passwordResetForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!supabaseClient) {
+    passwordResetStatus.textContent = "Die Verknüpfung ist noch nicht eingerichtet.";
+    return;
+  }
+
+  const password = newPassword.value;
+  const repeat = repeatPassword.value;
+  if (password.length < 6) {
+    passwordResetStatus.textContent = "Bitte mindestens 6 Zeichen verwenden.";
+    newPassword.focus();
+    return;
+  }
+  if (password !== repeat) {
+    passwordResetStatus.textContent = "Die beiden Passwörter stimmen nicht überein.";
+    repeatPassword.focus();
+    return;
+  }
+
+  passwordResetStatus.textContent = "Passwort wird geändert...";
+  const { error } = await supabaseClient.auth.updateUser({ password });
+  if (error) {
+    passwordResetStatus.textContent = "Das Passwort konnte nicht geändert werden. Bitte die Vorgaben von Supabase beachten.";
+    return;
+  }
+
+  await supabaseClient.auth.signOut();
+  newPassword.value = "";
+  repeatPassword.value = "";
+  stripLoginAddressData();
+  showLogin("Passwort wurde erfolgreich geändert. Bitte melden Sie sich mit dem neuen Passwort an.");
 });
 
 const ensureEditor = async () => {
