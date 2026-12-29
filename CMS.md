@@ -17,6 +17,14 @@ Bis zur Einrichtung von Supabase zeigt die Seite den deutlichen Hinweis, dass di
 6. Unter **Storage** den öffentlichen Bucket `gallery` bereitstellen. Das SQL-Schema legt ihn bereit oder aktualisiert ihn.
 7. In `supabase-config.js` ausschließlich die öffentliche Projekt-URL und den öffentlichen `anon key` eintragen.
 8. Nach dem Login kann „Bestehende Website-Inhalte übernehmen“ die News-, Event- und 17 Galerieeinträge einmalig in Supabase übertragen.
+9. Unter **Authentication > URL Configuration** die `Site URL` auf `https://kurtsoeser.github.io/` und die erlaubten Redirect URLs auf `https://kurtsoeser.github.io/Handwerck-Hausruck/admin/` setzen.
+
+Für Passwortänderungen gilt:
+
+- Unter **Authentication > Users** den Benutzer `kurtsoeser@gmail.com` oder `claus.soeser71@gmail.com` auswählen.
+- Dort „Send password reset“ verwenden oder die Passwortoption bearbeiten.
+- Das Passwort darf niemals in `editor_profiles`, Git oder `supabase-config.js` eingetragen werden. `editor_profiles` enthält nur die Redaktionsberechtigungen.
+- Der Link „Passwort vergessen?“ im Admin verwendet die Rücksetz-E-Mail von Supabase. Der Link muss die Admin-Seite als Redirect-URL öffnen.
 
 Nie einen Supabase `service_role key`, ein Passwort oder ein persönliches Admin-Geheimnis in `supabase-config.js`, im Browser oder in Git eintragen.
 
@@ -26,6 +34,15 @@ Nach der Einrichtung:
 2. Mit der persönlichen Einladung beziehungsweise E-Mail und dem eigenen Passwort anmelden.
 3. Neuigkeiten, Veranstaltungen oder Bilder bearbeiten.
 4. Als Entwurf speichern oder direkt veröffentlichen.
+
+## Passwortverwaltung
+
+- Das Passwort einer Person wird ausschließlich in **Supabase > Authentication > Users** verwaltet.
+- Für die erste Vergabe oder Änderung einen Benutzer auswählen und **Send password reset** verwenden oder die Passwortoption bearbeiten.
+- Das neue Passwort darf niemals in `editor_profiles`, Git oder `supabase-config.js` eingetragen werden.
+- `kurtsoeser@gmail.com` und `claus.soeser71@gmail.com` werden in `editor_profiles` für die Redaktionsrechte geführt. Das jeweilige Passwort bleibt in `auth.users`.
+- Über „Passwort vergessen?“ im Admin kann die betroffene E-Mail eine sichere Rücksetz-E-Mail erhalten.
+- Der Link führt zum Admin zurück und öffnet dort den Bereich zum Eingeben eines neuen Passworts.
 
 ## Daten und Sicherheit
 
